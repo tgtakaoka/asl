@@ -100,7 +100,7 @@ vari:	dad	-30(p2)		; EA E2
 	endexpect
 
 	; If P0 is used for a *jump instruction*,
-        ; displacement 0x80 does not refer to E register.
+	; displacement 0x80 does not refer to E register.
 	; The SC/MP is one of the weirdest architectures
 	; I have seen.  Thankgood it was not that
 	; successful...

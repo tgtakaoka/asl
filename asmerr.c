@@ -39,6 +39,7 @@ static tExpectError *pExpectErrors = NULL;
 static Boolean InExpect = False;
 static Boolean treat_warnings_as_errors,
                warn_sign_extension,
+               warn_e,
                def_warn_relative,
                def_warn_relative_set,
                warn_relative;
@@ -942,7 +943,7 @@ void WrErrorString(const char *pMessage, const char *pAdd, Boolean Warning, Bool
 
 /*!------------------------------------------------------------------------
  * \fn     WrXErrorPos(tErrorNum Num, const char *pExtendError, const struct sLineComp *pLineComp)
- * \brief  write number-coded error message, combined with extended explamation and string component of current src line
+ * \brief  write number-coded error message, combined with extended explanation and string component of current src line
  * \param  Num error number
  * \param  pExtendError extended error explanation
  * \param  pLineComp associated string component
@@ -965,6 +966,10 @@ void WrXErrorPos(tErrorNum Num, const char *pExtendError, const struct sLineComp
       break;
     case ErrNum_SignExtension:
       if (!warn_sign_extension)
+        return;
+      break;
+    case ErrNum_MeansE:
+      if (!warn_e)
         return;
       break;
     default:
@@ -1222,6 +1227,26 @@ static as_cmd_result_t cmd_no_warn_sign_extension(Boolean negate, const char *p_
   return e_cmd_ok;
 }
 
+static as_cmd_result_t cmd_warn_means_e(Boolean negate, const char *p_arg)
+{
+  UNUSED(p_arg);
+
+  if (negate)
+    return e_cmd_err;
+  warn_e = True;
+  return e_cmd_ok;
+}
+
+static as_cmd_result_t cmd_no_warn_means_e(Boolean negate, const char *p_arg)
+{
+  UNUSED(p_arg);
+
+  if (negate)
+    return e_cmd_err;
+  warn_e = False;
+  return e_cmd_ok;
+}
+
 static as_cmd_result_t cmd_warn_relative(Boolean negate, const char *p_arg)
 {
   UNUSED(p_arg);
@@ -1249,6 +1274,8 @@ static const as_cmd_rec_t cmd_params[] =
   { "werror"                     , cmd_treat_warnings_as_errors },
   { "wimplicit-sign-extension"   , cmd_warn_sign_extension      },
   { "wno-implicit-sign-extension", cmd_no_warn_sign_extension   },
+  { "we-register-128"            , cmd_warn_means_e             },
+  { "wno-e-register-128"         , cmd_no_warn_means_e          },
   { "wrelative"                  , cmd_warn_relative            },
   { "wno-relative"               , cmd_no_warn_relative         }
 };
@@ -1276,6 +1303,7 @@ void asmerr_init(void)
 {
   treat_warnings_as_errors = False;
   warn_sign_extension = True;
+  warn_e = True;
   def_warn_relative = def_warn_relative_set = False;
   as_cmd_register(cmd_params, as_array_size(cmd_params));
   AddInitPassProc(init_pass);

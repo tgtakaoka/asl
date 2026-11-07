@@ -4061,24 +4061,22 @@ static void DecodeZ80SYNTAX(Word Code)
 
   if (ChkArgCnt(1, 1))
   {
-    tStrComp TmpComp;
 
-    StrCompMkTemp(&TmpComp, Z80SyntaxName, 0);
     NLS_UpString(ArgStr[1].str.p_str);
     if (!as_strcasecmp(ArgStr[1].str.p_str, "OFF"))
     {
       CurrZ80Syntax = eSyntax808x;
-      EnterIntSymbol(&TmpComp, 0, SegNone, True);
+      enter_predefined_int_symbol(Z80SyntaxName, 0, SegNone, True);
     }
     else if (!as_strcasecmp(ArgStr[1].str.p_str, "ON"))
     {
       CurrZ80Syntax = eSyntaxBoth;
-      EnterIntSymbol(&TmpComp, 1, SegNone, True);
+      enter_predefined_int_symbol(Z80SyntaxName, 1, SegNone, True);
     }
     else if (!as_strcasecmp(ArgStr[1].str.p_str, "EXCLUSIVE"))
     {
       CurrZ80Syntax = eSyntaxZ80;
-      EnterIntSymbol(&TmpComp, 2, SegNone, True);
+      enter_predefined_int_symbol(Z80SyntaxName, 2, SegNone, True);
     }
     else
       WrStrErrorPos(ErrNum_InvArg, &ArgStr[1]);
@@ -4118,11 +4116,8 @@ void AddZ80Syntax(struct sInstTable *InstTable)
 {
   if (!onoff_test_and_set(e_onoff_reg_z80syntax))
   {
-    tStrComp TmpComp;
-
     CurrZ80Syntax = eSyntax808x;
-    StrCompMkTemp(&TmpComp, Z80SyntaxName, 0);
-    EnterIntSymbol(&TmpComp, 0, SegNone, True);
+    enter_predefined_int_symbol(Z80SyntaxName, 0, SegNone, True);
   }
   AddInstTable(InstTable, "Z80SYNTAX", 0, DecodeZ80SYNTAX);
 }

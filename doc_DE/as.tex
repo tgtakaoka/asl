@@ -27,6 +27,7 @@
 \newcommand{\tin}[1]{{\scriptsize #1}}
 \newcommand{\ttindex}[1]{\index{#1@{\tt #1}}}
 \newcommand{\asname}{AS}
+\newcommand{\predefsym}[1]{{\tt (\_)#1}}
 
 \font\mengft=cmss9 scaled \magstep1
 \def \rz{\hbox{\mengft{I \hskip -1.7mm R}}}
@@ -51,7 +52,7 @@
 
 \vspace{1cm}\par
 
-{\large Stand Oktober 2026}
+{\large Stand November 2026}
 \end{raggedright}
 
 \clearpage
@@ -1091,6 +1092,8 @@ bzw. \ref{ChapShareOrder}.
       \ref{SectPLAINBASE}).}
 \item{\tty{underscore-macroargs}: Erlaubt die Verwendung von Unterstrichen in
       Namen von Makro-Argumenten (siehe \ref{SectMacros}).}
+\item{\tty{underscore-predef-symbols}: Alle von \asname{} vordefinierten
+      Symbole werden mit einem f"uhrenden Unterstrich im Namen versehen.}
 \item{\tty{relaxed}: Mit diesem Schalter aktiviert man den RELAXED-Modus
       vom Beginn des Programms an, der ansonsten erst durch die gleichnamige
       Pseudoanweisung (siehe Abschnitt \ref{SectRELAXED}) eingeschaltet
@@ -1139,11 +1142,14 @@ bzw. \ref{ChapShareOrder}.
 \item{{\tt Werror}: Weist den Assembler an, Warnungen als Fehler zu
       behandeln.}
 \item{{\tt wrelative} bzw. {\tt wno-relative}: Weist den Assembler an,
-      Warnungen auszugeben, falls ein relativer anstelle eines absoluten
+      (keine) Warnungen auszugeben, falls ein relativer anstelle eines absoluten
       Sprungs m"oglich ist (nur f"ur Z80-Target).}
 \item{{\tt wimplicit-sign-extension} bzw. {\tt wno-implicit-sign-extension}: Weist den
-      Assembler an, Warnungen "uber implizite Vorzeichen-Erweiterungen
+      Assembler an, (keine) Warnungen "uber implizite Vorzeichen-Erweiterungen
       auszugeben (nur 68K, MOVEQ).}
+\item{{\tt we-register-128} bzw. {\tt wno-e-register-128}: Weist den Assembler an
+      (k)eine Warnung auszugeben, wenn ein Displacement von (-)128 verwendet wird, der
+      (SC/MP) Prozessor dies jedoch als Verwendung des E-Registers interpretieren wird.}
 \item{\tty{compmode}: Dieser Schalter weist den Assembler an, im Default
       im Kompatibilit"atsmodus zu arbeiten.  Genauere Informationen zu
       diesem Modus finden sich im Abschnitt \ref{SectCompMode}.}
@@ -1599,7 +1605,7 @@ Defaultm"a"sig ist \asname{} nicht case-sensitiv, es ist also egal, ob man
 Gro"s-oder Kleinbuchstaben verwendet.  Mittels des Kommandozeilenschalters
 \tty{U} l"a"st sich \asname{} jedoch in einen Modus umschalten, in dem Gro"s- und
 Kleinschreibung unterschieden wird. Ob \asname{} umgeschaltet wurde, kann mit dem
-vordefinierten Symbol \tty{CASESENSITIVE} ermittelt werden: TRUE bedeutet
+vordefinierten Symbol \predefsym{CASESENSITIVE} ermittelt werden: TRUE bedeutet
 Unterscheidung, FALSE keine.
 \par
 Tabelle \ref{TabPredefined} zeigt die wichtigsten, von \asname{} vordefinierten
@@ -1610,34 +1616,36 @@ Symbole.
 Name             & Bedeutung \\
 \hline
 \hline
-\tty{TRUE}             & logisch ,,wahr'' \\
-\tty{FALSE}            & logisch ,,falsch'' \\
-\tty{CONSTPI}          & Kreiszahl Pi (3.1415.....) \\
-\tty{INTWIDTH}         & Bitbreite interne Integer-Arithmetik \\
-\tty{HAS64}            & interne Integer-Arithmetik verwendet mindestens 64 Bit \\
-\tty{FLOATMAX}         & gr"o"ste darstellbare Gleitkommazahl \\
-\tty{VERSION}          & Version von \asname{} in der Form {\em 0xMmmb}, \\
-                       & wobei {\em M}=Major-Version, \\
-                       & {\em mm}=Minor-Version in BCD-Kodierung, \\
-                       & und {\em b}=Build-Nummer oder 0xff, \\
-                       & falls Build-Nummer gr"o"ser als 15. \\
-\tty{ASL\_VERSION}     & Version von \asname{} in der Form {\em 0xMMmmbbbb}, \\
-                       & wobei {\em MM}=Major-Version, \\
-                       & {\em mm}=Minor-Version, \\
-                       & und {\em bbbb}=Build-Nummer. \\
-\tty{ARCHITECTURE}     & Zielplattform, f"ur die \asname{} "ubersetzt wurde, \\
-                       & in der Form Prozessor-Hersteller-Betriebssystem \\
-\tty{DATE}             & Datum und \\
-\tty{TIME}             & Zeitpunkt der Assemblierung (Beginn) \\
-\tty{MOMCPU}           & momentan gesetzte Ziel-CPU \\
-\tty{MOMCPUNAME}       & dito, nur als voll ausgeschriebener String \\
-\tty{MOMFILE}          & augenblickliche Quelldatei \\
-\tty{MOMLINE}          & Zeilennummer in Quelldatei \\
-\tty{MOMPASS}          & Nummer das laufenden Durchgangs \\
-\tty{MOMSECTION}       & Name der aktuellen Sektion oder \\
-                       & Leerstring \\
-\tty{MOMSEGMENT}       & Name des mit \tty{SEGMENT} gew"ahlten \\
-                       & Adre"sraumes \\
+\predefsym{TRUE}         & logisch ,,wahr'' \\
+\predefsym{FALSE}        & logisch ,,falsch'' \\
+\predefsym{CONSTPI}      & Kreiszahl Pi (3.1415.....) \\
+\predefsym{INTWIDTH}     & Bitbreite interne Integer-Arithmetik \\
+\predefsym{HAS64}        & interne Integer-Arithmetik verwendet mindestens 64 Bit \\
+\predefsym{FLOATMAX}     & gr"o"ste darstellbare Gleitkommazahl \\
+\predefsym{VERSION}      & Version von \asname{} in der Form {\em 0xMmmb}, \\
+                         & wobei {\em M}=Major-Version, \\
+                         & {\em mm}=Minor-Version in BCD-Kodierung, \\
+                         & und {\em b}=Build-Nummer oder 0xff, \\
+                         & falls Build-Nummer gr"o"ser als 15. \\
+                         & {\em (veraltet, kann in zuk"unftigen Versionen entfallen) } \\
+\predefsym{ASL\_VERSION} & Version von \asname{} in der Form {\em 0xMMmmbbbb}, \\
+                         & wobei {\em MM}=Major-Version, \\
+                         & {\em mm}=Minor-Version, \\
+                         & und {\em bbbb}=Build-Nummer. \\
+\predefsym{ARCHITECTURE} & Zielplattform, f"ur die \asname{} "ubersetzt wurde, \\
+                         & in der Form Prozessor-Hersteller-Betriebssystem \\
+\predefsym{DATE}         & Datum und \\
+\predefsym{TIME}         & Zeitpunkt der Assemblierung (Beginn) \\
+\predefsym{MOMCPU}       & momentan gesetzte Ziel-CPU \\
+                         & {\em (veraltet, kann in zuk"unftigen Versionen entfallen) } \\
+\predefsym{MOMCPUNAME}   & dito, nur als voll ausgeschriebener String \\
+\predefsym{MOMFILE}      & augenblickliche Quelldatei \\
+\predefsym{MOMLINE}      & Zeilennummer in Quelldatei \\
+\predefsym{MOMPASS}      & Nummer das laufenden Durchgangs \\
+\predefsym{MOMSECTION}   & Name der aktuellen Sektion oder \\
+                         & Leerstring \\
+\predefsym{MOMSEGMENT}   & Name des mit \tty{SEGMENT} gew"ahlten \\
+                         & Adre"sraumes \\
 \verb!*!, \$, . bzw. \tty{PC} & mom. Programmz"ahler \\
 \hline
 \end{tabular}\end{center}
@@ -1652,6 +1660,13 @@ halten!
 Zus"atzlich definieren einige Pseudobefehle noch Symbole, die eine
 Abfrage des damit momentan eingestellten Wertes erm"oglichen.  Deren
 Beschreibung findet sich bei den zugeh"origen Befehlen.
+\par
+Wird auf der Kommandozeile der Schalter \tty{-underscore-predef-symbols}
+gesetzt, bekommen alle vordefinierten Symbole einen f"uhrenden
+Unterstrich (\_) im Namen.  Dieser Schalter kann bei exisitierenden
+Programmen n"utzlich sein, um Namenskonflikten aus dem Weg zu gehen.
+Dieser Schalter ist nicht mit den mitgelieferten Include-Dateien
+kompatibel, diese erwarten Symbolnamen ohne f"uhrenden Unterstrich.
 \par
 Auf den meisten Plattformen ist der Name {\tt INF} als Sonderwert
 f"ur Unendlich im Gleitkomma-Format reserviert und kann nicht
@@ -2667,7 +2682,7 @@ Das Ergebnis davon sind Prozessor-Aliasse: Mit der Kommandozeilenoption \tty{ali
 kann man einen neuen Prozessortyp definieren, der im Befehlssatz einem
 anderen, in \asname{} fest eingebauten Typ entspricht.  Bei Benutzung dieses
 Typs im \tty{CPU}-Befehl wird sich \asname{} also wie beim ,,Original'' verhalten,
-mit einem Unterschied: Die Variablen \tty{MOMCPU} bzw. \tty{MOMCPUNAME}
+mit einem Unterschied: Die Variablen \predefsym{MOMCPU} bzw. \predefsym{MOMCPUNAME}
 werden auf den Namen des Alias gesetzt, wodurch der neue Name zur
 Unterscheidung z.B. in Include-Dateien dienen kann.
 \par
@@ -3113,7 +3128,7 @@ erwartet, und damit werden die eingebauten Register-Aliase:
 ein- und ausgeschaltet.  Sie
 sind im Default verf"ugbar, und sollten nur abgeschaltet werden, wenn
 sie mit eigenen Symbolnamen in einem Programm kollidieren.  Die augenblickliche
-Einstellung l"a"st sich aus dem Symbol \tty{DEFAULT\_REGSYMS} lesen.
+Einstellung l"a"st sich aus dem Symbol \predefsym{DEFAULT\_REGSYMS} lesen.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -3821,7 +3836,7 @@ Der 87C750 kann nur max. 2 Kbyte Programmspeicher adressieren, weshalb
 die \tty{LCALL}- und \tty{LJMP}-Befehle bei ihm fehlen.  Zwischen den
 acht mittleren Prozessoren nimmt \asname{} selber "uberhaupt keine Unterscheidung
 vor, sondern verwaltet den Unterschied lediglich in der Variablen
-\tty{MOMCPU} (s.u.), die man mit \tty{IF}-Befehlen abfragen kann.  Eine
+\predefsym{MOMCPU} (s.u.), die man mit \tty{IF}-Befehlen abfragen kann.  Eine
 Ausnahme stellt lediglich der 80C504, der in seiner momentanen Form noch einen
 Maskenfehler zeigt, wenn eine \tty{AJMP}- oder \tty{ACALL}-Anweisung auf der
 vorletzten Adresse einer 2K-Seite steht.  \asname{} benutzt in einem solchen
@@ -4602,7 +4617,7 @@ oder
         CPU     6800
 \end{verbatim}
 Egal, welcher Prozessortyp gerade eingestellt ist, in der
-Integervariablen MOMCPU wird der momentane Status als Hexadezimalzahl
+Integer-Variablen \predefsym{MOMCPU} wird der momentane Status als Hexadezimalzahl
 abgelegt.  F"ur den 68010 ist z.B. \tty{MOMCPU=\$68010}, f"ur den 80C48
 \tty{MOMCPU=80C48H}.  Da man Buchstaben au"ser A..F nicht als Hexziffer
 interpretieren kann, mu"s man sich diese bei der Hex-Darstellung
@@ -4612,7 +4627,7 @@ Dieses Feature kann
 man vorteilhaft einsetzen, um je nach Prozessortyp unterschiedlichen
 Code zu erzeugen.  Der 68000 z.B. kennt noch keinen Befehl f"ur den
 Unterprogrammr"ucksprung mit Stapelkorrektur.  Mit der Variablen
-\tty{MOMCPU} kann man ein Makro definieren, das je nach Prozessortyp den
+\predefsym{MOMCPU} kann man ein Makro definieren, das je nach Prozessortyp den
 richtigen Befehl benutzt oder ihn emuliert:
 \begin{verbatim}
 myrtd   MACRO   disp
@@ -4634,7 +4649,7 @@ myrtd   MACRO   disp
 \end{verbatim}
 Da nicht alle Prozessornamen nur aus Ziffern und Buchstaben zwischen
 A und F bestehen, wird zus"atzlich der volle Name in der
-String-Variablen \tty{MOMCPUNAME} abgelegt.
+String-Variablen \predefsym{MOMCPUNAME} abgelegt.
 \par
 Implizit schaltet der Assembler mit dem \tty{CPU}-Befehl das aktuelle Segment
 wieder auf Code zur"uck, da dies das einzige Segment ist, das alle
@@ -4660,8 +4675,8 @@ jeweils zugeh"origen Unterkapitel mit prozessorspezifischen Hinweisen beschriebe
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-\subsection{SUPMODE, FPU, PMMU, CUSTOM}
-\ttindex{SUPMODE}\ttindex{FPU}\ttindex{PMMU}\ttindex{CUSTOM}
+\subsection{SUPMODE, FPU, PMMU, CUSTOM, DSP}
+\ttindex{SUPMODE}\ttindex{FPU}\ttindex{PMMU}\ttindex{CUSTOM}\ttindex{DSP}
 \label{SectSUPMODE}
 
 {\em
@@ -4672,6 +4687,7 @@ jeweils zugeh"origen Unterkapitel mit prozessorspezifischen Hinweisen beschriebe
 \item{G"ultigkeit FPU: 680x0, NS32xxx, 80x86, WE32xxx, SH}
 \item{G"ultigkeit PMMU: 680x0, NS32xxx}
 \item{G"ultigkeit CUSTOM: NS32xxx}
+\item{G"ultigkeit DSP: SH}
 \end{itemize}
 }
 
@@ -4685,9 +4701,9 @@ folgendes:
 \begin{itemize}
 \item{\tty{SUPMODE}: erlaubt bzw. sperrt Befehle, f"ur deren Ausf"uhrung
       der Prozessor im Supervisorstatus sein mu"s.  Die Statusvariable
-      hei"st \tty{INSUPMODE}.}
+      hei"st \predefsym{INSUPMODE}.}
 \item{\tty{FPU}: erlaubt bzw. sperrt die Befehle des numerischen Koprozessors
-      8087, NS32081/32381 bzw. 68881/68882.  Die Statusvariable hei"st \tty{FPUAVAIL}.
+      8087, NS32081/32381 bzw. 68881/68882.  Die Statusvariable hei"st \predefsym{FPUAVAIL}.
       F"ur NS32xxx als Ziel darf neben einem einfachen \tty{ON} oder \tty{OFF}
       auch der FPU-Typ (\tty{NS32081}, \tty{NS32181}, \tty{NS32381} oder \tty{NS32580})
       angegeben werden, um die erweiterten Register und Befehle freizugeben oder
@@ -4696,11 +4712,13 @@ folgendes:
       68851 bzw. der im 68030 eingebauten MMU.  \bb{ACHTUNG!} Die 68030-MMU
       erlaubt nur eine relativ kleine Untermenge der 68851-Befehle, dies wird
       "uber den \tty{FULLPMMU}-Befehl gesteuert.  Die Statusvariable hei"st
-      \tty{PMMUAVAIL}. F"ur NS32xxx als Ziel darf neben einem einfachen \tty{ON}
+      \predefsym{HASPMMU}. F"ur NS32xxx als Ziel darf neben einem einfachen \tty{ON}
       oder \tty{OFF} auch der MMU-Typ (\tty{NS32082}, \tty{NS32382} oder \tty{NS32532})
       angegeben werden, um den jeweiligen MUU-Registersatz freizugeben.}
 \item{\tty{CUSTOM}: erlaubt bzw. sperrt die f"ur benutzerdefinierte Slave-Prozessoren
-      vorgesehenen Befehle.}
+      vorgesehenen Befehle.  Die Statusvariable hei"st \predefsym{CUSTOM}.}
+\item{\tty{DSP}: erlaubt bzw. sperrt die DSP-Befehlssatzerweiterungen. Die
+      Statusvariable hei"st \predefsym{HASDSP}.}
 \end{itemize}
 Benutzung von auf diese Weise gesperrten Befehlen erzeugt bei \tty{SUPMODE}
 eine Warnung, bei \tty{PMMU} und \tty{FPU} eine echte Fehlermeldung.
@@ -4725,8 +4743,8 @@ Assembler mit, in welchen Modus der folgende Code ausgef"uhrt wird.  Je nach
 Modus sind nicht alle Maschinenbefehle erlaubt.  Als Argument sind entweder
 die genannten Namen der vier Modi zul"assig, oder eine Zahl von Null
 (Kernel-Modus) bis Drei (User-Modus).  Im Default wird der User-Modus angenommen,
-und die aktuelle Einstellung (als Zahlenwert) l"asst sich aus dem Symbol gleichen
-Namens lesen.
+und die aktuelle Einstellung (als Zahlenwert) l"asst sich aus dem Symbol \predefsym{ACCMODE}
+bzw. \predefsym{EXECMODE} lesen.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -4748,17 +4766,22 @@ entsprechende Aufr"ustm"oglichkeit bestanden hat.  Im einzelnen:
 \item{{\tt CIS}: ,,Commercial Instruction Set'', d.h. Befehle zur
       Verarbeitung gepackter und nicht gepackter BCD-Zahlen mit
       variabler L"ange.  Diese waren auf dem LSI-11 sowie der
-      PDP-11/44 als Option verf"ugbar.}
+      PDP-11/44 als Option verf"ugbar.  Die aktuelle Einstellung
+      kann aus dem Symbol \predefsym{CIS} gelesen werden.}
 \item{{\tt EIS}: Die Befehle {\tt MUL, DIV, ASH} und {\tt ASHC},
       die auf fr"uhen bzw. einfachen PDP-11-Systemen nicht Teil
       des Basisbefehlssatzes waren.  Auf dem LSI-11 bzw. der
-      PDP-11/35 und PDP-11/40 waren sie per Option nachr"ustbar.}
+      PDP-11/35 und PDP-11/40 waren sie per Option nachr"ustbar.
+      Die aktuelle Einstellung kann aus dem Symbol \predefsym{EIS}
+      gelesen werden.}
 \item{{\tt FIS}: Stack-orientierte Befehle, die die Grundrechenarten
       f"ur Gleitkommazahlen im F-Format (32 Bit) implementieren.
       Auf dem LSI-11 bzw. der PDP-11/35 und PDP-11/40 waren sie
-      per Option nachr"ustbar.}
+      per Option nachr"ustbar.  Die aktuelle Einstellung kann aus
+      dem Symbol \predefsym{FIS} gelesen werden.}
 \item{{\tt FP11}: Volle Gleitkomma-Unterst"utzung mit separaten
-      FPU-Registern im F- und D-Format (32/64 Bit).}
+      FPU-Registern im F- und D-Format (32/64 Bit).  Die aktuelle
+      Einstellung kann aus dem Symbol \predefsym{FIS} gelesen werden.}
 \end{itemize}
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -4794,7 +4817,8 @@ diese Einstellung vor!  \tty{FULLPMMU} mu"s also auf jeden Fall nach dem
 Mit diesem Befehl wird festgelegt, welche Id (Adresse) in Koprozessor-
 Befehle eingesetzt werden soll, wenn keine explizite Id angegeben wurde.
 Der Default f"ur diesen Wert wiederum ist Null.  Erlaubte Werte sind von
-0 bis 7.
+0 bis 7.  Die aktuelle Einstellung kann aus dem Symbol \predefsym{COPROC}
+gelesen werden.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -4851,7 +4875,7 @@ der dritten \tty{NOP}-Instruktion zeigen.
 
 Als Argument zu \tty{PADDING} ist analog zu den vorherigen Befehlen
 \tty{ON} oder \tty{OFF} erlaubt, und die augenblickliche Einstellung
-kann aus dem gleichnamigen Symbol ausgelesen werden. Defaultm"a"sig
+kann aus dem Symbol \predefsym{PADDING} ausgelesen werden. Defaultm"a"sig
 ist \tty{PADDING} nur f"ur die 680x0-Familie eingeschaltet, f"ur alle
 anderen werden erst nach Umschaltung Padding-Bytes eingef"ugt.
 
@@ -4895,7 +4919,7 @@ dem Minimum-und Maximum-Modus.  Je nach momentaner Betriebsart gelten
 f"ur den Betrieb und den Assembler etwas andere Eckwerte.  Mit diesem Befehl
 und den Parametern \tty{ON} oder \tty{OFF} teilt man \asname{} mit, da"s der
 folgende Code im Maximum- oder Minimum-Modus abl"auft.  Die momentane
-Einstellung kann aus der Variablen \tty{INMAXMODE} ausgelesen werden.
+Einstellung kann aus der Variablen \predefsym{INMAXMODE} ausgelesen werden.
 Voreinstellung ist \tty{OFF}, d.h. Minimum-Modus.
 \par
 Analog dazu teilt man im H8-Modus \asname{} mit diesem Befehl mit, ob
@@ -4920,7 +4944,7 @@ Die Stellung dieser beiden Flags beeinflu"st Wertebereichseinschr"ankungen
 von Konstanten oder Adressen, weshalb man \asname{} "uber diese beiden Befehle
 deren Stellung mitteilen mu"s.  Als Default nimmt \asname{} an, da"s beide
 Flags auf 0 stehen, die momentane Einstellung (\tty{ON} oder \tty{OFF})
-kann aus den vordefinierten Variablen \tty{INEXTMODE} bzw. \tty{INLWORDMODE}
+kann aus den vordefinierten Variablen \predefsym{INEXTMODE} bzw. \predefsym{INLWORDMODE}
 ausgelesen werden.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -4942,7 +4966,7 @@ welche dann wiederum mit einem Pr"afix versehen werden m"ussen.
 Damit \asname{} wei"s, wann er Pr"afixe setzen mu"s und wann nicht, mu"s man
 ihm mit diesem Befehl mitteilen, ob der Prozessor im Quellmodus (\tty{ON})
 oder Bin"armodus (\tty{OFF}) betrieben wird.  Die momentane Einstellung
-kann man aus der Variablen \tty{INSRCMODE} auslesen.  Der Default ist
+kann man aus der Variablen \predefsym{INSRCMODE} auslesen.  Der Default ist
 \tty{OFF}.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -4967,8 +4991,8 @@ Die Argumentliste endet bei ersten (nicht-gequoteten) Leerzeichen, alles
 danach wird als Kommentar interpretiert.
 
 Es ist m"oglich, diesen Modus "uber eine gleichnamige Kommandozeilen-Option
-von Beginn einzuschalten.  Der aktuelle Wert kann aus einer Variable gleichen
-Namens ausgelesen werden.
+von Beginn einzuschalten.  Der aktuelle Wert kann aus der Variablen
+\predefsym{EXTRACOMMENTS} ausgelesen werden.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -5019,7 +5043,7 @@ Mit \tty{BIGENDIAN OFF} (Voreinstellung) wird wie bei "alteren \asname{}-Version
 zuerst das niederwertigste Byte abgelegt, mit \tty{BIGENDIAN ON} wird die
 MCS-251-kompatible Variante benutzt.  Nat"urlich kann man diese Einstellung
 beliebig oft im Code "andern; die momentane Einstellung kann aus dem
-gleichnamigen Symbol ausgelesen werden.
+Symbol \predefsym{BIGENDIAN}ausgelesen werden.
 
 F"ur Renesas RX ist die Endianess ebenfalls umschaltbar, aus Kompatibilit"at
 zum Original-Assembler hei"st der Befehl hier jedoch \tty{ENDIAN} und
@@ -5047,7 +5071,7 @@ diese Option sogar zwingend n"otig, um "uberhaupt quer durch den ganzen
 Adre"sraum springen zu k"onnen...
 
 Defaultm"a"sig steht dieser Schalter auf {\tt OFF}, der momentane Stand
-l"a"st sich aus einem gleichnamigen Symbol auslesen.
+l"a"st sich aus dem Symbol \predefsym{WRAPMODE} auslesen.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -5918,7 +5942,8 @@ skip:
 Durch dieses Feature gibt es bei Spr"ungen keine eineindeutige Zuordnung
 von Maschinen- und Assemblercode mehr, und bei Vorw"artsreferenzen handelt
 man sich m"oglicherweise zus"atzliche Passes ein.  Man sollte dieses
-Feature daher mit Vorsicht einsetzen!
+Feature daher mit Vorsicht einsetzen!  Die aktuelle Einstellung kann
+aus dem Symbol \predefsym{BRANCHEXT} gelesen werden.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -5940,9 +5965,9 @@ Alternativ schaltet man f"ur 8080/8085 mit einem \tty{EXCLUSIVE} als
 Argument die originale Syntax ganz ab.  Details zu dieser Betriebsart
 kann man im Abschnitt \ref{8080Spec} nachlesen.
 
-Ein eingebautes Symbol mit gleichem Namen gestattet es, die aktuelle
-Betriebsart auszulesen.  Es gilt \tty{0=OFF}, \tty{1=ON} und
-\tty{2=EXCLUSIVE}.
+Ein eingebautes Symbol mit dem Namen \predefsym{Z80SYNTAX} gestattet
+es, die aktuelle Betriebsart auszulesen.  Es gilt \tty{0=OFF},
+\tty{1=ON} und \tty{2=EXCLUSIVE}.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -8762,7 +8787,7 @@ Hinweisen ausgef"uhrt.
 \par
 Im Default ist dieser Kompatibilit"ats-Modus ausgeschaltet, au"ser er
 wurde durch die gleichnamige Kommandozeilen-Option eingeschaltet. Die
-momentane Einstellung kann aus dem gleichnamigen Symbol ausgelesen
+momentane Einstellung kann aus dem Symbol \predefsym{COMPMODE} ausgelesen
 werden.
 
 %%- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -15103,124 +15128,214 @@ Zus"atzlich existieren:
 \cleardoublepage
 \chapter{Vordefinierte Symbole}\label{AppInternSyms}
 
+Im Default werden diese Symbole ohne f"uhrenden Unterstrich (\_) im Namen
+zur Verf"ugung gestellt.  Ein solcher kann durch die Kommandozeilen-Option
+\tty{-underscore-predef-symbols} erzwungen werden.
+
 \begin{center}\begin{longtable}{|l|l|l|l|}
 \hline
-Name             &  Datentyp   & Definition & Bedeutung \\
+Name                   &  Datentyp   & Definition & Bedeutung \\
 \hline\hline
 \endhead
-\tty{ARCHITECTURE} & String    & vordef.    & Zielplattform, f"ur die \asname{} \\
-                 &             &            & "ubersetzt wurde, in der Form \\
-                 &             &            & Prozesor-Hersteller-Betriebs- \\
-                 &             &            & system \\
+\predefsym{ACCMODE}    &  Integer    & dynam.(3)  & aktuelle Privilegstufe \\
+                       &             &            & (VAX) \\
 \hline
-\tty{BIGENDIAN}  &  Boolean    & normal     & Konstantenablage mit MSB \\
-                 &             &            & first ? \\
+\predefsym{ARCHITECTURE} & String    & fest       & Zielplattform, f"ur die \asname{} \\
+                       &             &            & "ubersetzt wurde, in der \\
+                       &             &            & Form Prozesor-Hersteller- \\
+                       &             &            & Betriebssystem \\
 \hline
-\tty{CASESENSITIVE} & Boolean  & normal     & Unterscheidung von Gro"s- \\
-                 &             &            & und Kleinbuchstaben in \\
-                 &             &            & Symbolnamen ? \\
+\predefsym{ASL\_VERSION} & Integer   & fest       & Version von \asname{} in der \\
+                       &             &            & Form {\em 0xMMmmbbbb} \\
 \hline
-\tty{CONSTPI}    &  Gleitkomma & normal     & Kreiszahl Pi (3.1415.....) \\
+\predefsym{BIGENDIAN}  &  Boolean    & dynam.(0)  & Konstantenablage mit \\
+                       &             &            & MSB-first ? \\
 \hline
-\tty{DATE}       &  String     & vordef.    & Datum des Beginns der  \\
-                 &             &            & Assemblierung (1.Pass) \\
+\predefsym{BRANCHEXT}  &  Boolean    & dynam.(0)  & automatisch Code- \\
+                       &             &            & Sequenzen f"ur lange \\
+                       &             &            & Spr"unge erzeugen? \\
+                       &             &            & (29K) \\
 \hline
-\tty{FALSE}      &  Boolean    & vordef.    & 0 = logisch ,,falsch'' \\
+\predefsym{CASESENSITIVE} & Boolean  & fest       & Unterscheidung von Gro"s- \\
+                       &             &            & und Kleinbuchstaben in \\
+                       &             &            & Symbolnamen ? \\
 \hline
-\tty{HASFPU}     &  Boolean    & dynam.(0)  & Koprozessor-Befehle \\
-                 &             &            & freigeschaltet ? \\
+\predefsym{CIS}        &  Boolean    & dynam.(0)  & Kommerzielle Befehlssatz- \\
+                       &             &            & Erweiterungen frei- \\
+                       &             &            & geschaltet? (PDP-11) \\
 \hline
-\tty{HASPMMU}    &  Boolean    & dynam.(0)  & MMU-Befehle frei- \\
-                 &             &            & geschaltet ? \\
+\predefsym{COMPMODE}   &  Boolean    & dynam.(0)  & Kompatibilit"atsmodus an? \\
+                       &             &            & (H8/500) \\
 \hline
-\tty{INEXTMODE}  &  Boolean    & dynam.(0)  & XM-Flag f"ur 4 Gbyte \\
-                 &             &            & Adre"sraum gesetzt ? \\
+\predefsym{CONSTPI}    &  Gleitkomma & fest       & Kreiszahl Pi (3.1415.....) \\
 \hline
-\tty{INLWORDMODE} & Boolean    & dynam.(0)  & LW-Flag f"ur 32-Bit-Befehle \\
-                 &             &            & gesetzt ? \\
+\predefsym{COPROC}     &  Integer    & dynam.(0)  & aktuelle Koprozessor-Id \\
+                       &             &            & (TMS340xx) \\
 \hline
-\tty{INMAXMODE}  &  Boolean    & dynam.(0)  & Prozessor im Maximum- \\
-                 &             &            & Modus ? \\
+\predefsym{CUSTOM}     &  Boolean    & dynam.(0)  & Befehlssatzerweiterungen \\
+                       &             &            & benutzerdefinierter \\
+                       &             &            & Prozessor freigeschaltet? \\
+                       &             &            & (NS32xxx) \\
 \hline
-\tty{INSUPMODE}  &  Boolean    & dynam.(0)  & Prozessor im Supervisor- \\
-                 &             &            & Modus ? \\
+\predefsym{DATE}       &  String     & fest       & Datum des Beginns der  \\
+                       &             &            & Assemblierung (1.Pass) \\
 \hline
-\tty{INSRCMODE}  &  Boolean    & dynam.(0)  & Prozessor im Quellmodus ? \\
+\predefsym{DEFAULT\_REGSYMS} & Boolean & dynam.(0) & eingebaute Register- \\
+                       &             &            & Aliase freigeschaltet? \\
+                       &             &            & (PDP-11, TMS340xx) \\
 \hline
-\tty{FULLPMMU}   &  Boolean    & dynam.(0/1) & voller PMMU-Befehlssatz ? \\
+\predefsym{DOTTEDSTRUCTS} &  Integer & dynam.(1)  & Punkte in Namen von \\
+                       &             &            & Struktur-Elementen \\
+                       &             &            & nutzen? \\
 \hline
-\tty{LISTON}     &  Boolean    & dynam.(1)  & Listing freigeschaltet ? \\
+\predefsym{EIS}        & Boolean     & dynam.(0)  & Befehlssatz-Erweiterungen \\
+                       &             &            & freigeschaltet? (PDP-11) \\
 \hline
-\tty{MACEXP}     &  Boolean    & dynam.(1)  & Expansion von Makrokon- \\
-                 &             &            & strukten im Listing \\
-                 &             &            & freigeschaltet ? \\
+\predefsym{EXECMODE}   &  Integer    & dynam.(3)  & aktuelle Privilegstufe \\
+                       &             &            & (WE32xxx) \\
 \hline
-\tty{MOMCPU}     &  Integer    & dynam.     & Nummer der momentan \\
-                 &             & (68008)    & gesetzten Ziel-CPU \\
+\predefsym{EXTRACOMMENTS} & Boolean  & dynam.(0)  & alternative \\
+                       &             &            & Kommentarformate \\
+                       &             &            & erlaubt? (68xx) \\
 \hline
-\tty{MOMCPUNAME} &  String     & dynam.     & Name der momentan \\
-                 &             & (68008)    & gesetzten Ziel-CPU \\
+\predefsym{FALSE}      &  Boolean    & fest       & 0 = logisch ,,falsch'' \\
 \hline
-\tty{MOMFILE}    &  String     & Spezial    & augenblickliche Quelldatei \\
-                 &             &            & (schlie"st Includes ein) \\
+\predefsym{FIS}        &  Boolean    & dynam.(0)  & Stack-orientierte \\
+                       &             &            & FPU-Befehlssatz- \\
+                       &             &            & Erweiterungen \\
+                       &             &            & freigeschaltet? \\
+                       &             &            & (PDP-11) \\
 \hline
-\tty{MOMLINE}    &  Integer    & Spezial    & aktuelle Zeilennummer in \\
-                 &             &            & der Quelldatei \\
+\predefsym{FP11}       &  Boolean    & dynam.(0)  & Voller FPU-Befehlssatz \\
+                       &             &            & freigeschaltet? \\
+                       &             &            & (PDP-11) \\
 \hline
-\tty{MOMPASS}    &  Integer    & Spezial    & Nummer des laufenden \\
-                 &             &            & Durchgangs \\
+\predefsym{FULLPMMU}   &  Boolean    & dynam.(0)  & Voller MMU-Befehlssatz \\
+                       &             &            & freigeschaltet? (68K) \\
 \hline
-\tty{MOMSECTION} &  String     & Spezial    & Name der aktuellen Sektion \\
-                 &             &            & oder Leerstring, fall au"ser- \\
-                 &             &            & halb aller Sektionen \\
+\predefsym{HAS64}      &  Boolean    & fest       & interne Integer-Arithmetik \\
+                       &             &            & mit 64 Bit oder mehr? \\
 \hline
-\tty{MOMSEGMENT} &  String     & Spezial    & Name des mit \tty{SEGMENT} ein- \\
-                 &             &            & gestellten Adre"sraumes \\
+\predefsym{HASDSP}     &  Boolean    & dynam.(0)  & DSP-Befehlssatz- \\
+                       &             &            & Erweiterungen \\
+                       &             &            & freigeschaltet? (SH) \\
 \hline
-\tty{NESTMAX}    &  Integer    & dynam.(256)& maximale Verschachtelungs- \\
-                 &             &            & tiefe f"ur Makros \\
+\predefsym{HASFPU}     &  Boolean    & dynam.(0)  & Koprozessor-Befehle \\
+                       &             &            & freigeschaltet? \\
 \hline
-\tty{PADDING}    &  Boolean    & dynam.(1)  & Auff"ullen von Bytefeldern \\
-                 &             &            & auf ganze Anzahl ? \\
+\predefsym{HASPMMU}    &  Boolean    & dynam.(0)  & MMU-Befehle frei- \\
+                       &             &            & geschaltet? \\
 \hline
-\tty{RELAXED}    &  Boolean    & dynam.(0)  & Schreibweise von Integer-Kon- \\
-                 &             &            & stanten in beliebiger Syntax \\
-                 &             &            & erlaubt ? \\
+\predefsym{INEXTMODE}  &  Boolean    & dynam.(0)  & XM-Flag f"ur 4 Gbyte \\
+                       &             &            & Adre"sraum gesetzt? \\
 \hline
-\tty{PC}         &  Integer    & Spezial    & mom. Programmz"ahler \\
-                 &             &            & (Thomson) \\
+\predefsym{INLWORDMODE} & Boolean    & dynam.(0)  & LW-Flag f"ur 32-Bit- \\
+                       &             &            & Befehle gesetzt? \\
 \hline
-\tty{TIME}       &  String     & vordef.    & Zeit des Beginns der Assem- \\
-                 &             &            & blierung (1. Pass) \\
+\predefsym{INMAXMODE}  &  Boolean    & dynam.(0)  & Prozessor im Maximum- \\
+                       &             &            & Modus? \\
 \hline
-\tty{TRUE}       &  Integer    & vordef.    & 1 = logisch ,,wahr'' \\
+\predefsym{INPANEL}    &  Boolean    & dynam.(0)  & Prozessor im Panel-Modus? \\
 \hline
-\tty{VERSION}    &  Integer    & vordef.    & Version von \asname{} in BCD-Kodie- \\
-                 &             &            & rung, z.B. 1331 hex f"ur \\
-                 &             &            & Version 1.33p1 \\
+\predefsym{INSUPMODE}  &  Boolean    & dynam.(0)  & Prozessor im Supervisor- \\
+                       &             &            & Modus? \\
 \hline
-\tty{WRAPMODE}   &  Integer    & vordef.    & verk"urzter Programmz"ahler \\
-                 &             &            & angenommen? \\
+\predefsym{INSRCMODE}  &  Boolean    & dynam.(0)  & Prozessor im Quellmodus? \\
 \hline
-\verb!*!         &  Integer    & Spezial    & mom. Programmz"ahler \\
-                 &             &            & (Motorola, Rockwell, \\
-                 &             &            & Microchip, Hitachi) \\
+\predefsym{INTWIDTH}   &  Integer    & fest       & Bitbreite interne \\
+                       &             &            & Integer-Arithmetik \\
 \hline
-.                &  Integer    & Spezial    & mom. Programmz"ahler \\
-                 &             &            & (IM61x0) \\
+\predefsym{FULLPMMU}   &  Boolean    & dynam.(0/1) & voller PMMU-Befehlssatz \\
+                       &             &             & freigeschaltet? \\
 \hline
-\tty{\$}         &  Integer    & Spezial    & mom. Programmz"ahler (Intel, \\
-                 &             &            & Zilog, Texas, Toshiba, NEC, \\
-                 &             &            & Siemens, AMD) \\
+\predefsym{LISTON}     &  Boolean    & dynam.(1)  & Listing eingeschaltet? \\
+\hline
+\predefsym{MACEXP}     &  Boolean    & dynam.(1)  & Expansion von Makrokon- \\
+                       &             &            & strukten im Listing \\
+                       &             &            & freigeschaltet ? \\
+\hline
+\predefsym{MOMCPU}     &  Integer    & dynam.     & Nummer der momentan \\
+                       &             & (0)        & gesetzten Ziel-CPU \\
+\hline
+\predefsym{MOMCPUNAME} &  String     & dynam.     & Name der momentan \\
+                       &             & (none)     & gesetzten Ziel-CPU \\
+\hline
+\predefsym{MOMFILE}    &  String     & spezial    & Aktuelle Quelldatei \\
+                       &             &            & (schlie"st Includes ein) \\
+\hline
+\predefsym{MOMLINE}    &  Integer    & spezial    & Aktuelle Zeilennummer in \\
+                       &             &            & der Quelldatei \\
+\hline
+\predefsym{MOMPASS}    &  Integer    & spezial    & Nummer des laufenden \\
+                       &             &            & Durchgangs \\
+\hline
+\predefsym{MOMSECTION} &  String     & spezial    & Name der aktuellen \\
+                       &             &            & Sektion oder Leerstring, \\
+                       &             &            & falls au"serhalb \\
+                       &             &            & aller Sektionen \\
+\hline
+\predefsym{MOMSEGMENT} &  String     & spezial    & Name des mit \predefsym{SEGMENT} \\
+                       &             &            & eingestellten Adre"sraumes \\
+\hline
+\predefsym{NESTMAX}    &  Integer    & dynam.(256)& maximale Verschachte- \\
+                       &             &            & lungstiefe f"ur \\
+                       &             &            & Makros \\
+\hline
+\predefsym{PACKING}    &  Boolean    & dynam.(0)  & gepackte Datenablage? \\
+\hline
+\predefsym{PADDING}    &  Boolean    & dynam.(1)  & Auff"ullen von Bytefeldern \\
+                       &             &            & auf ganze Anzahl? \\
+\hline
+\predefsym{PLAINBASE}  &  Boolean    & dyn.(0)    & Weglassen eines leeren \\
+                       &             &            & Index-Arguments erlaubt? \\
+                       &             &            & (6809) \\
+\hline
+\predefsym{RELAXED}    &  Boolean    & dynam.(0)  & Schreibweise von Integer- \\
+                       &             &            & Konstanten in beliebiger \\
+                       &             &            & Syntax erlaubt ? \\
+\hline
+\predefsym{PC}         &  Integer    & spezial    & mom. Programmz"ahler \\
+                       &             &            & (Thomson) \\
+\hline
+\predefsym{TIME}       &  String     & fest       & Zeit des Beginns der \\
+                       &             &            & Assemblierung \\
+                       &             &            & (1. Pass) \\
+\hline
+\predefsym{TRUE}       &  Integer    & fest       & 1 = logisch ,,wahr'' \\
+\hline
+\predefsym{VERSION}    &  Integer    & fest       & Version von \asname{} in BCD- \\
+                       &             &            & Kodierung, z.B. 1331 hex \\
+                       &             &            & f"ur Version 1.33p1 \\
+\hline
+\predefsym{WARNRELATIVE} & Boolean   & dyn.(0)    & Warnungen ausgeben, wenn \\
+                       &             &            & relativer Sprung m"oglich? \\
+\hline
+\predefsym{WRAPMODE}   &  Integer    & fest       & verk"urzter Programmz"ahler \\
+                       &             &            & angenommen? \\
+\hline
+\predefsym{Z80SYNTAX}  &  Integer    & dyn.(0)    & Z80-artige Syntax \\
+                       &             &            & freigeschaltet? \\
+\hline
+\verb!*!               &  Integer    & spezial    & mom. Programmz"ahler \\
+                       &             &            & (Motorola, Rockwell, \\
+                       &             &            & Microchip, Hitachi) \\
+\hline
+.                      &  Integer    & spezial    & mom. Programmz"ahler \\
+                       &             &            & (IM61x0) \\
+\hline
+\tty{\$}               &  Integer    & spezial    & mom. Programmz"ahler \\
+                       &             &            & (Intel, Zilog, Texas, \\
+                       &             &            & Toshiba, NEC, \\
+                       &             &            & Siemens, AMD) \\
 \hline
 \end{longtable}\end{center}
 
-Boolean-Symbole sind eigentlich normale normale Integer-Symbole, mit
-dem Unterschied, da"s ihnen von \asname{} nur zwei verschiedene Werte (0 oder
+Boolean-Symbole sind ein Sonderfall von Integer-Symbolen, mit
+der Zusatzbedingung, da"s ihnen von \asname{} nur zwei verschiedene Werte (0 oder
 1, entsprechend FALSE oder TRUE) zugewiesen werden.  Spezialsymbole
 werden von \asname{} nicht in der Symboltabelle abgelegt, sondern aus
 Geschwindigkeitsgr"unden direkt im Parser abgefragt.  Sie tauchen daher
-auch nicht in der Symboltabelle des Listings auf.  W"ahrend vordefinierte
+auch nicht in der Symboltabelle des Listings auf.  W"ahrend feste
 Symbole nur einmal am Anfang eines Passes besetzt werden, k"onnen sich
 die Werte dynamischer Symbole w"ahrend der Assemblierung mehrfach "andern,
 da sie mit anderen Befehlen vorgenommene Einstellungen widerspiegeln.
@@ -15519,7 +15634,7 @@ NanoProcessor.
       \item{Schalter \tty{i} bei P2HEX, um 3 Varianten f"ur den Ende-Record
             einzustellen;}
       \item{Neue Funktionen \tty{ABS} und \tty{SGN};}
-      \item{Neue Pseudovariablen \tty{MOMFILE} und \tty{MOMLINE};}
+      \item{Neue Pseudovariablen \predefsym{MOMFILE} und \predefsym{MOMLINE};}
       \item{Ausgabem"oglichkeit erweiterter Fehlermeldungen;}
       \item{Befehle \tty{IFUSED} und \tty{IFNUSED}, um abzufragen, ob ein
             Symbol bisher benutzt wurde;}
@@ -15559,7 +15674,7 @@ NanoProcessor.
       \item{Definitionsm"oglichkeit von Sektionen und lokalen Labels;}
       \item{Kommandozeilenschalter \tty{h}, um Hexadezimalzahlenausgabe mit
             Kleinbuchstaben zu erzwingen;}
-      \item{Variable \tty{MOMPASS}, um die Nummer des augenblicklichen Durchganges
+      \item{Variable \predefsym{MOMPASS}, um die Nummer des augenblicklichen Durchganges
             abfragen zu k"onnen;}
       \item{Kommandozeilenschalter \tty{t}, um einzelne Teile des Assembler-Listings
             ausblenden zu k"onnen;}
@@ -15686,7 +15801,7 @@ NanoProcessor.
       \end{itemize}}
 \item{Version 1.41:
       \begin{itemize}
-      \item{"uber das Symbol \tty{MOMSEGMENT} kann der momentan
+      \item{"uber das Symbol \predefsym{MOMSEGMENT} kann der momentan
             gesetzte Adre"sraum abgefragt werden;}
       \item{anstelle von \tty{SET} bzw. \tty{EVAL} kann jetzt auch
             einfach \tty{:=} geschrieben werden;}
@@ -15707,8 +15822,8 @@ NanoProcessor.
             (und sollte jetzt korrekte Displacements berechnen...) (r1).}
       \item{im 65XX-Teil wird jetzt zwischen 65C02 und 65SC02 unterschieden
             (r1);}
-      \item{neben der Variablen \tty{MOMCPU} gibt es jetzt auch den String
-            \tty{MOMCPUNAME}, der den Prozessornamen im Volltext enth"alt (r1).}
+      \item{neben der Variablen \predefsym{MOMCPU} gibt es jetzt auch den String
+            \predefsym{MOMCPUNAME}, der den Prozessornamen im Volltext enth"alt (r1).}
       \item{P2HEX kennt jetzt auch die 32-Bit-Variante des
             Intel-Hex-Formates (r1);}
       \item{kennt jetzt auch die Einschr"ankungen des 87C750 (r2);}
@@ -15825,7 +15940,7 @@ NanoProcessor.
       \item{\tty{PADDING} ist nur noch f"ur die 680x0-Familie defaultm"a"sig
             eingeschaltet (r7);}
       \item{"uber das neu eingef"uhrte, vordefinierte Symbol
-            \tty{ARCHITECTURE} kann ausgelesen werden, f"ur welche
+            \predefsym{ARCHITECTURE} kann ausgelesen werden, f"ur welche
             Plattform \asname{} "ubersetzt wurde (r7);}
       \item{Zus"atzliche Anweisungen \tty{STRUCT} und \tty{ENDSTRUCT} zur
             Definition von Datenstrukturen (r7);}
@@ -15864,7 +15979,7 @@ NanoProcessor.
             werden (r8);}
       \item{statt $=$ darf als Gleichheitsoperator auch $==$ geschrieben
             werden (r8);}
-      \item{\tty{BRANCHEXT} erlaubt es beim Philips XA jetzt, die
+      \item{\predefsym{BRANCHEXT} erlaubt es beim Philips XA jetzt, die
             Sprungweite von kurzen Spr"ungen automatisch zu erweitern
             (r8);}
       \item{Debug-Ausgaben sind jetzt auch im NoICE-Format m"oglich (r8);}
@@ -16597,9 +16712,9 @@ Der f"ur den Prozessor zu w"ahlende Name mu"s zwei Kriterien erf"ullen:
 \item{Der Name darf noch nicht von einem anderen Prozessor belegt sein.
       Beim Aufruf von \asname{} ohne Parameter erh"alt man eine Liste der bereits
       vorhandenen Namen.}
-\item{Soll der Prozessorname vollst"andig in der Variablen \tty{MOMCPU}
+\item{Soll der Prozessorname vollst"andig in der Variablen \predefsym{MOMCPU}
       auftauchen, so darf er au"ser am Anfang keine Buchstaben au"serhalb
-      des Bereiches von A..F enthalten.  In der Variablen \tty{MOMCPUNAME}
+      des Bereiches von A..F enthalten.  In der Variablen \predefsym{MOMCPUNAME}
       liegt aber zur Assemblierzeit immer der volle Name vor.
       Sonderzeichen sind generell nicht erlaubt, Kleinbuchstaben
       werden vom CPU-Befehl bei der Eingabe in Gro"sbuchstaben umgewandelt

@@ -196,7 +196,7 @@ static void DissectReg_SCMP(char *p_dest, size_t dest_size, tRegInt value, tSymb
  * \param  MayInc allow auto-increment?
  * \param  PCDisp additional offset to take into account for PC-relative addressing
  * \param  Arg returns m|ptr for opcode byte
- * \param  data_ref instruction accessing data? 
+ * \param  data_ref instruction accessing data?
  * \return True if success
  * ------------------------------------------------------------------------ */
 

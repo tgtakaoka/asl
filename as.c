@@ -3002,10 +3002,6 @@ static void AssembleFile_InitPass(void)
   int z;
   String ArchVal;
 
-  String TmpCompStr;
-  tStrComp TmpComp;
-  StrCompMkTemp(&TmpComp, TmpCompStr, sizeof(TmpCompStr));
-
   dbgentry("AssembleFile_InitPass");
 
   FirstInputTag = NULL;
@@ -3061,43 +3057,36 @@ static void AssembleFile_InitPass(void)
   ResetSymbolDefines();
   ResetMacroDefines();
   ResetStructDefines();
-  strmaxcpy(TmpCompStr, FlagTrueName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, 1, SegNone, True);
-  strmaxcpy(TmpCompStr, FlagFalseName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, 0, SegNone, True);
-  strmaxcpy(TmpCompStr, PiName, sizeof(TmpCompStr)); EnterFloatSymbol(&TmpComp, 4.0 * as_atan(1.0), True);
+  enter_predefined_int_symbol(FlagTrueName, 1, SegNone, True);
+  enter_predefined_int_symbol(FlagFalseName, 0, SegNone, True);
+  enter_predefined_float_symbol(PiName, 4.0 * as_atan(1.0), True);
 
   /* Valgrind breaks usage of long doubles on x86.  Limit
      to double if using it: */
 
-  strmaxcpy(TmpCompStr, FloatMaxName, sizeof(TmpCompStr));
 #if defined(AS_IEEEFLOAT_10_16_LONG_DOUBLE) || defined (AS_IEEEFLOAT_10_12_LONG_DOUBLE)
   if (getenv("VALGRIND") && !strcmp(getenv("VALGRIND"), "1"))
-    EnterFloatSymbol(&TmpComp, DBL_MAX, True);
+    enter_predefined_float_symbol(FloatMaxName, DBL_MAX, True);
   else
 #endif
-    EnterFloatSymbol(&TmpComp, AS_FLOAT_MAX, True);
+    enter_predefined_float_symbol(FloatMaxName, AS_FLOAT_MAX, True);
 
-  strmaxcpy(TmpCompStr, VerName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, version_number, SegNone, True);
-  strmaxcpy(TmpCompStr, FullVersionName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, full_version_number, SegNone, True);
+  enter_predefined_int_symbol(VerName, version_number, SegNone, True);
+  enter_predefined_int_symbol(FullVersionName, full_version_number, SegNone, True);
   as_snprintf(ArchVal, sizeof(ArchVal), "%s-%s", ARCHPRNAME, ARCHSYSNAME);
-  strmaxcpy(TmpCompStr, ArchName, sizeof(TmpCompStr)); EnterStringSymbol(&TmpComp, ArchVal, True);
-  strmaxcpy(TmpCompStr, IntWidthName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, LARGEBITS, SegNone, True);
-  strmaxcpy(TmpCompStr, Has64Name, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, (LARGEBITS >= 64) ? 1 : 0, SegNone, True);
-  strmaxcpy(TmpCompStr, CaseSensName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, Ord(CaseSensitive), SegNone, True);
+  enter_predefined_string_symbol(ArchName, ArchVal, True);
+  enter_predefined_int_symbol(IntWidthName, LARGEBITS, SegNone, True);
+  enter_predefined_int_symbol(Has64Name, (LARGEBITS >= 64) ? 1 : 0, SegNone, True);
+  enter_predefined_int_symbol(CaseSensName, Ord(CaseSensitive), SegNone, True);
   if (PassNo == 0)
   {
     NLS_CurrDateString(DateS, sizeof(DateS));
     NLS_CurrTimeString(False, TimeS, sizeof(TimeS));
   }
   if (!FindDefSymbol(DateName))
-  {
-    strmaxcpy(TmpCompStr, DateName, sizeof(TmpCompStr));
-    EnterStringSymbol(&TmpComp, DateS, True);
-  }
+    enter_predefined_string_symbol(DateName, DateS, True);
   if (!FindDefSymbol(TimeName))
-  {
-    strmaxcpy(TmpCompStr, TimeName, sizeof(TmpCompStr));
-    EnterStringSymbol(&TmpComp, TimeS, True);
-  }
+    enter_predefined_string_symbol(TimeName, TimeS, True);
 
   if (*DefCPU == '\0')
     SetCPUByType(0, NULL);
@@ -3125,7 +3114,7 @@ static void AssembleFile_InitPass(void)
     CodeINTSYNTAX(0);
     as_dynstr_free(&int_comp.str);
   }
-  strmaxcpy(TmpCompStr, NestMaxName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, NestMax = DEF_NESTMAX, SegNone, True);
+  enter_predefined_int_symbol(NestMaxName, NestMax = DEF_NESTMAX, SegNone, True);
   CopyDefSymbols();
 
   /* initialize counter for temp symbols here after implicit symbols

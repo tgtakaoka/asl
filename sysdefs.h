@@ -539,6 +539,13 @@ extern void bcopy();
 # define AS_64_IS_LONG
 # define AS_IEEEFLOAT_8_DOUBLE
 # define AS_LOCALE_NLS
+
+# ifdef __SIZEOF_INT128__
+typedef __uint128_t as_uint128_t;
+typedef __int128_t as_int128_t;
+#  define AS_HAS128
+# endif
+
 #endif /* __linux__ */
 
 /*===========================================================================*/
@@ -596,33 +603,22 @@ extern void bcopy();
 # define AS_NO_NLS
 #endif /* __APPLE__ */
 
-#endif /* _POWER */
-
-/*===========================================================================*/
-/* POWER64 Platform(s): */
-
-#ifdef _POWER64
-
-#define ARCHPRNAME "ppc64"
-
 /*---------------------------------------------------------------------------*/
-/* POWER64 with Linux */
+/* POWER with FreeBSD */
 
-#ifdef __linux__
-# define ARCHSYSNAME "unknown-linux"
+#ifdef __FreeBSD__
+# define ARCHSYSNAME "unknown-freebsd"
 # define AS_FOPEN_MODES_UNIX
 # define AS_PATHSYNTAX_UNIX
 # define AS_8_IS_CHAR
 # define AS_16_IS_SHORT
 # define AS_32_IS_INT
-# undef AS_HAS_LONGLONG
-# define AS_HAS_LONGLONG 1
 # define AS_64_IS_LONGLONG
 # define AS_IEEEFLOAT_8_DOUBLE
 # define AS_LOCALE_NLS
-#endif /* __linux__ */
+#endif
 
-#endif /* _POWER64 */
+#endif /* _POWER */
 
 /*===========================================================================*/
 /* S390 Platform(s): */

@@ -109,6 +109,7 @@ extern LongInt TmpSymCounter,
 extern char TmpSymCounterVal[10];
 extern LongInt MomLocHandle;
 
+extern Boolean underscore_predef_symbols;
 
 extern void AsmParsInit(void);
 
@@ -148,14 +149,17 @@ extern void ChangeSymbol(struct sSymbolEntry *pEntry, LargeInt Value);
 extern struct sSymbolEntry *EnterIntSymbolWithFlagsAndWidth(const struct sStrComp *p_name, LargeInt value, Integer num_bits, as_addrspace_t addrspace, Boolean may_change, tSymbolFlags flags);
 #define EnterIntSymbolWithFlags(p_name, value, addrspace, may_change, flags) EnterIntSymbolWithFlagsAndWidth(p_name, value, INTSYM_NUM_BITS_DEFAULT, addrspace, may_change, flags)
 #define EnterIntSymbol(p_name, value, addrspace, may_change) EnterIntSymbolWithFlagsAndWidth(p_name, value, INTSYM_NUM_BITS_DEFAULT, addrspace, may_change, eSymbolFlag_None)
+extern void enter_predefined_int_symbol(const char *p_name, LargeInt value, as_addrspace_t addrspace, Boolean may_change);
 
 extern void EnterExtSymbol(const struct sStrComp *pName, LargeInt Wert, as_addrspace_t addrspace, Boolean MayChange);
 
 extern struct sSymbolEntry *EnterRelSymbol(const struct sStrComp *pName, LargeInt Wert, as_addrspace_t addrspace, Boolean MayChange);
 
 extern void EnterFloatSymbol(const struct sStrComp *pName, as_float_t Wert, Boolean MayChange);
+extern void enter_predefined_float_symbol(const char *p_name, as_float_t value, Boolean may_change);
 
 extern void EnterStringSymbol(const struct sStrComp *pName, const char *pValue, Boolean MayChange);
+extern void enter_predefined_string_symbol(const char *p_name, const char *p_value, Boolean may_change);
 
 extern void EnterNonZStringSymbolWithFlags(const struct sStrComp *pName, const struct as_nonz_dynstr *p_value, Boolean MayChange, tSymbolFlags Flags);
 

@@ -9,13 +9,13 @@
 
 .SH DESCRIPTION
 
-AS is a cross assembler that can be used to write assembler programs
+ASL is a cross assembler that can be used to write assembler programs
 for a variety of different microprocessors and -controllers.
 .B asl
-is the UNIX/C implementation of AS.  A complete description of AS is
+is the UNIX/C implementation of ASL.  A complete description of ASL is
 far beyond the scope of this manual page, which is only intended as
-a quick reference for AS's command line interface.  For a more detailed
-introduction into the usage of AS, see the user's manual.
+a quick reference for ASL's command line interface.  For a more detailed
+introduction into the usage of ASL, see the user's manual.
 
 .SH COMMAND-LINE PARAMETERS
 
@@ -37,16 +37,16 @@ accepts the following command-line parameters:
 .B -A
 
 Change the data structure that is internally used to store the symbol table.
-By default, AS uses binary trees to store macro and symbol definitions.  Turning
+By default, ASL uses binary trees to store macro and symbol definitions.  Turning
 this option on will change this to AVL-balanced trees.  Depending on the ratio
 of symbol entries and lookups, this might speed up assembly.  Using AVL-balanced
 trees helps also reducing the stack usage, which is however irrelevant for the C
-version of AS.
+version of ASL.
 .TP
 .B -a
 
-Instruct AS to write out the shared symbol definitions in a format suitable
-for including into an AS assembler program.  The file's name is constructed by
+Instruct ASL to write out the shared symbol definitions in a format suitable
+for including into an ASL assembler program.  The file's name is constructed by
 replacing the source file's extension with '.inc'.  See the user manual for more
 information about symbol sharing.
 .TP
@@ -77,13 +77,13 @@ parameters.
 .TP
 .B -c
 
-Instruct AS to write out the shared symbol definitions in a format suitable
+Instruct ASL to write out the shared symbol definitions in a format suitable
 for including into a C program.  The file's name is constructed by replacing
 the source file's extension with '.h'. See the user manual for more information
 about symbol sharing.
 .TP
 .B -compmode
-Enable the 'compatibility mode', which aims at making the behaviour of AS more
+Enable the 'compatibility mode', which aims at making the behaviour of ASL more
 like the respective 'original assembler' in some situations.  See the manual for
 target-specific details.
 .TP
@@ -95,7 +95,7 @@ arithmetic expressions as described in the user manual, but they may not
 reference any other predefined or internal symbols.
 .TP
 .B -E [file]
-Force AS to send warning and error messages to
+Force ASL to send warning and error messages to
 .B file
 rather than to the standard error output.  The file names !0 to !4 are used
 to refer to the standard input, output, error, auxilliary, and printer channels
@@ -104,15 +104,15 @@ might not exist).  If the [file] specification is omitted, a name is constructed
 by replacing the source file's extension with '.log'.
 .TP
 .B +G
-Supress code generation, reducing the functionality of AS to macro
+Supress code generation, reducing the functionality of ASL to macro
 preprocessing.
 .TP
 .B -g [MAP|Atmel|NoICE]
 
-Instruct AS to write an additional file containing debug information. This
+Instruct ASL to write an additional file containing debug information. This
 information covers the symbol table and the relation between source line
 numbers and machine addresses.  The argument specifies whether debug info
-shall be written in AS's own MAP format, the object format for Atmel's AVR
+shall be written in ASL's own MAP format, the object format for Atmel's AVR
 tools, or a command file suitable for John Hartman's NoICE.  If no argument
 is given, MAP will be chosen.  The file's name is constructed by replacing
 the source file's extension with '.map', '.obj', or '.noi' respectively.
@@ -120,13 +120,13 @@ the source file's extension with '.map', '.obj', or '.noi' respectively.
 .B -gnuerrors
 
 Output errors and their location in the source code in a format similar
-to the GNU C compiler, thus making it easier to integrate AS into
+to the GNU C compiler, thus making it easier to integrate ASL into
 environments designed for this format.  Note that in contrast to the
-standard format used by AS, locations inside macros are not reported!
+standard format used by ASL, locations inside macros are not reported!
 .TP
 .B -maxerrors <num>
 
-Force AS to terminate assembly after the given number of errors occured.
+Force ASL to terminate assembly after the given number of errors occured.
 .TP
 .B -maxinclevel <num>
 
@@ -140,11 +140,11 @@ lead-in character, plus the usage of end-of-line comments by default.
 .TP
 .B -werror
 
-Force AS to treat warnings as errors.
+Force ASL to treat warnings as errors.
 .TP
 .B -h
 
-Force AS to print all hexadecimal constants with lowercase letters, rather
+Force ASL to print all hexadecimal constants with lowercase letters, rather
 than with uppercase letters A..F which is the default.
 .TP
 .B -listing <on|off|purecode|noskipped>
@@ -204,33 +204,33 @@ extension with '.mac'.
 .TP
 .B -n
 
-Force AS to extend all error and warning messages with their internal error
+Force ASL to extend all error and warning messages with their internal error
 resp. warning number.
 .TP
 .B -noicemask [mask]
-By default, AS will only write symbols to the NoICE debug info that are
+By default, ASL will only write symbols to the NoICE debug info that are
 located in the code segment.  By changing this binary mask, more and/or 
 different masks may be chosen.  The assignment is bit 1=code, 2=data, 
 3=idata, 4=xdata, 5=ydata, 6=bitdata, 7=io, 8=reg, 9=romdata .  Negating
 this option reverts the mask to code-only.
 .TP
 .B -o <name>
-Tell AS to write the code output to a file <name>.  By default, the code
+Tell ASL to write the code output to a file <name>.  By default, the code
 output file's name is constructed by replacing the source file's extension
 with '.p'.  If multiple files are assembled with one command, this parameter
 may also be given multiply.  If there are less output specifications than
-source file names, AS will switch back to the default naming convention after 
+source file names, ASL will switch back to the default naming convention after 
 all output specifications have been used up.
 .TP
 .B -olist <name>
 
-Tell AS to write the assembly lsting to a file <name>, instead of a file
+Tell ASL to write the assembly lsting to a file <name>, instead of a file
 with the standard name in the source file's directory.  This option only
 makes sense when an assembly listing has been requested via the '-L' option.
 .TP
 .B -shareout <name>
 
-Tell AS to write shared symbol definitions to a file <name>, instead of
+Tell ASL to write shared symbol definitions to a file <name>, instead of
 constructing the name from the source file's name. See the user manual for
 more information about symbol sharing.
 .TP
@@ -243,17 +243,17 @@ extension with '.i'.
 .TP
 .B -p
 
-Instruct AS to write out the shared symbol definitions in a format suitable
+Instruct ASL to write out the shared symbol definitions in a format suitable
 for including into a Pascal or Modula-2 program.  The file's name is
 constructed by replacing the source file's extension with '.inc'. See the
 user manual for more information about symbol sharing.
 .TP
 .B -q or -quiet
-Turn on silent assembly mode.  In silent compilation mode, AS will not
+Turn on silent assembly mode.  In silent compilation mode, ASL will not
 do any console output except for warning and error messages.
 .TP
 .B -r [pass number]
-Tell AS to output warnings when a situation appears in a source file that
+Tell ASL to output warnings when a situation appears in a source file that
 forces another pass of assembly.  Such situations either take place when a symbol
 is undefined in the first pass or a symbol's value has changed compared to the 
 previous pass.  This option is useful to track down sources of excessive
@@ -284,7 +284,7 @@ symbols.
 .TP
 .B -t <mask>
 Turn on or off parts of the assembly listing that have no individual
-command line parameter.  AS internally keeps an integer value whose bits
+command line parameter.  ASL internally keeps an integer value whose bits
 represent certain components of the listing.  A positive command line
 parameter (-t or /t) sets the bits set in <mask>, whereas a negated
 parameter (+t) resets the bits set in <mask>.  The individual bits have
@@ -294,7 +294,7 @@ line numbering.
 .TP
 .B -u
 
-Tell AS to do additional bookkeeping about which address ranges have been
+Tell ASL to do additional bookkeeping about which address ranges have been
 used by the assembled program.  This option enables the detection of overlapping
 memory usage.  If an assembly listing has been turned on via the
 .B -L
@@ -304,9 +304,13 @@ parameters, it will also contain a list of all used memory areas.
 .TP
 .B -U 
 
-Force AS to operate in case-sensitive mode.  By default, names of symbols,
+Force ASL to operate in case-sensitive mode.  By default, names of symbols,
 macros, user-defined functions and sections are treated in a case-insensitive
 manner.
+.TP
+.B -underscore-predef-symbols
+
+Instruct ASL to prefix all predefined symbols' names with an underscore (_).
 .TP
 .B -w
 
@@ -327,8 +331,8 @@ of issuing an error.
 .SH PRESETTING PARAMETERS
 
 Parameters need not neccessarily be given in the command line itself.  Before
-processing of command line parameters starts, AS will look if the
-.B ASCMD
+processing of command line parameters starts, ASL will look if the
+.B ASLCMD
 environment variable is defined.  If it exists, its contents will be
 treated as additional command line parameters whose syntax is absolutely 
 equal to normal command line parameters.  An exception is made if the 
@@ -338,35 +342,35 @@ Such a file (also called a 'key file') has the advantage that it allows
 the options to be written in different lines, and it does not have a size
 limit.  Some operating systems (like MS-DOS) have a length limit on 
 command lines and environment variable contents, so the key file may be
-your only option if you have a lot of lengthy parameters for AS.
+your only option if you have a lot of lengthy parameters for ASL.
 
 As parameters given in the
-.B ASCMD
+.B ASLCMD
 environment variable or a key file are processed prior to the command line
 itself, and can therefore be overridden by command line parameters.
 
 .SH NATIONAL LANGUAGE SUPPORT
 
-AS supports the needs of different languages and countries in the sense that
+ASL supports the needs of different languages and countries in the sense that
 it will try to adapt to the language and date/time formats valid for the
 current environment.  Upon startup, the COUNTRY setting made in the
-CONFIG.SYS file is queried for DOS and OS/2 implementations of AS.  For
-UNIX systems, AS tries to read the LC_TIME resp. LC_MESSAGES environment
+CONFIG.SYS file is queried for DOS and OS/2 implementations of ASL.  For
+UNIX systems, ASL tries to read the LC_TIME resp. LC_MESSAGES environment
 variables to find out the correct format for date/time outputs resp. the
 local language.  If this fails, the LC_ALL and finally LANG variables are
 probed.  If none of these environment variables points to a specific local
-environment resp. contains a locale specification unknown to AS, the
+environment resp. contains a locale specification unknown to ASL, the
 standard english/C locale is used.
 
-The messages AS can output in different languages are stored in separate
-files with the extension '.msg' .  AS will search for these files in the
+The messages ASL can output in different languages are stored in separate
+files with the extension '.msg' .  ASL will search for these files in the
 following directories:
 
 - The current directory
 
-- The directory the executable of AS was loaded from (only on DOS platforms version >=3.0 or if path was explicitly specified)
+- The directory the executable of ASL was loaded from (only on DOS platforms version >=3.0 or if path was explicitly specified)
 
-- The directory specified in the AS_MSGPATH environment variable resp. the directories listed in the PATH environment variable if AS_MSGPATH does not exist.
+- The directory specified in the ASL_MSGPATH environment variable resp. the directories listed in the PATH environment variable if ASL_MSGPATH does not exist.
 
 - The LIBDIR directory set at compile time from the Makefile.
 
@@ -381,7 +385,7 @@ will generate different return codes:
 No errors, warnings might have occured.
 .TP
 .B 1
-No command line parameters were given, AS printed a short list
+No command line parameters were given, ASL printed a short list
 of possible command line parameters and terminated thereafter.
 .TP
 .B 2
@@ -427,10 +431,10 @@ error messages, use:
 
 .SH TIPS
 
-calling AS without any parameters will print a short help containing all
+calling ASL without any parameters will print a short help containing all
 command line parameters and implemented target processors, while calling
 with command line parameters but without any source file name will result
-in AS asking for a source file name on the console.
+in ASL asking for a source file name on the console.
 
 .SH SEE ALSO
 
@@ -438,7 +442,7 @@ plist(1), pbind(1), p2hex(1), p2bin(1)
 
 .SH HISTORY
 
-AS originally appeared as a DOS program in 1989, written in
+ASL originally appeared as a DOS program in 1989, written in
 Borland-Pascal, and was ported to C and UNIX in 1996.  
 
 .SH BUGS

@@ -857,13 +857,10 @@ static void append_adr_vals(const adr_vals_t *p_vals)
 
 static void set_access_mode(unsigned new_access_mode)
 {
-  tStrComp tmp_comp;
-
   curr_access_mode_set = True;
   curr_access_mode = new_access_mode;
   PushLocHandle(-1);
-  StrCompMkTemp(&tmp_comp, (char*)access_mode_name, 0);
-  EnterIntSymbol(&tmp_comp, curr_access_mode, SegNone, True);
+  enter_predefined_int_symbol(access_mode_name, curr_access_mode, SegNone, True);
   PopLocHandle();
 }
 

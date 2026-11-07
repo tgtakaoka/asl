@@ -1685,6 +1685,7 @@ Message InfoMessHelp
  "  -t                   : Listing-Teile ein/ausblenden\n" \
  "  -U                   : case-sensitiv arbeiten\n" \
  "  -u                   : Belegungsliste erzeugen\n" \
+ "  -underscore-predef-symbols: Namen aller vordefinierten Symbole einen Unterstrich voranstellen\n" \
  "  -underscore-macroargs: Unterstriche in Makro-Argumenten zulassen\n" \
  "  -v                   : wortreicher Betrieb\n" \
  "  -version             : nur Versionsinfo ausgeben\n" \
@@ -1692,6 +1693,7 @@ Message InfoMessHelp
  "  -Werror              : Warnungen als Fehler behandeln\n" \
  "  -w[no-]implicit-sign-extension : Warnungen &uuml;ber Vorzeichen-Erweiterungen ein/ausschalten\n" \
  "  -w[no-]relative      : Warnung, wenn relativer Sprung m&ouml;glich\n" \
+ "  -w[no-]e-register-128 : Warnungen &uuml;ber Displacement von (-)128 ein/ausschalten, wenn es E-Register bedeutet\n" \
  "  -x                   : erweiterte Fehlermeldungen\n" \
  "  -Y                   : Sprungfehlerunterdr&uuml;ckung (siehe Anleitung)\n" \
  "\n" \
@@ -1749,12 +1751,14 @@ Message InfoMessHelp
  "  -t                   : enable/disable parts of listing\n" \
  "  -U                   : case-sensitive operation\n" \
  "  -u                   : generate usage list\n" \
- "  -underscore-macroargs: allow underbars in macro arguments\n" \
+ "  -underscore-predef-symbols: prefix all pre-defined symbols with underscore\n" \
+ "  -underscore-macroargs: allow underscores in macro arguments\n" \
  "  -v                   : verbose operation\n" \
  "  -version             : print version info and exit\n" \
  "  -w                   : suppress warnings\n" \
  "  -Werror              : treat warnings as errors\n" \
  "  -w[no-]implicit-sign-extension : enable/disable sign extension warnings\n" \
+ "  -w[no-]e-register-128 : enable/disable warnings about using (-)128 as SC/MP displacement when it means E register\n" \
  "  -w[no-]relative      : enable/disable warnings about possible relative jump\n" \
  "  -x                   : extended error messages\n" \
  "  -Y                   : branch error suppression (see manual)\n" \

@@ -60,6 +60,6 @@ copy doc_COM\tabids.tex %6\%5
 copy doc_COM\pscpu.tex %6\%5
 copy doc_COM\pscomm.tex %6\%5
 copy doc_COM\cp3finst.tex %6\%5
-copy doc_COM\78z80inst.tex %6\%5
-copy doc_COM\recstruct.tex %6\%5
+copy doc_COM\78z80ins.tex %6\%5
+copy doc_COM\recstruc.tex %6\%5
 copy COPYING README README.LANGS %6\%5

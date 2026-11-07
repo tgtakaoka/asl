@@ -1523,7 +1523,8 @@ void TeXNewCommand(Word Index)
    || !as_strcasecmp(command, "asname")
    || !as_strcasecmp(command, "errentry")
    || !as_strcasecmp(command, "headid")
-   || !as_strcasecmp(command, "pcsymname"))
+   || !as_strcasecmp(command, "pcsymname")
+   || !as_strcasecmp(command, "predefsym"))
     tex_newcommand_add(command, sum_token, num_args);
 }
 

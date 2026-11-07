@@ -428,12 +428,7 @@ static const as_cmd_rec_t list_params[] =
 
 static void initpass_asmlist(void)
 {
-  String TmpCompStr;
-  tStrComp TmpComp;
-
-  StrCompMkTemp(&TmpComp, TmpCompStr, sizeof TmpCompStr);
-  strmaxcpy(TmpCompStr, ListOnName, sizeof(TmpCompStr));
-  EnterIntSymbol(&TmpComp, ListOn = default_liston, SegNone, True);
+  enter_predefined_int_symbol(ListOnName, ListOn = default_liston, SegNone, True);
 }
 
 /*!------------------------------------------------------------------------

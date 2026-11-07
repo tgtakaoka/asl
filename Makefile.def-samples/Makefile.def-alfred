@@ -139,6 +139,19 @@ ifeq ($(TARG_OBJDIR),ppc-linux/)
  TARG_RUNCMD = qemu-ppc-static
 endif
 
+# PPC64 build to test big endian
+# install qemu-system-ppc, qemu-user-static, gcc-powerpc(64)-linux-gnu, libc6-dev-ppc64-powerpc-cross
+
+ifeq ($(TARG_OBJDIR),ppc64-linux/)
+ TARG_CC = powerpc64-linux-gnu-gcc
+ TARG_CFLAGS = $(CFLAGS_GCC)
+ TARG_OBJEXTENSION = .o
+ TARG_LD = $(TARG_CC)
+ TARG_LDFLAGS = $(LDFLAGS) -static
+ TARG_EXEXTENSION =
+ TARG_RUNCMD = qemu-ppc64-static
+endif
+
 # S390X build
 # install qemu-system-misc, qemu-user-static, gcc-s390x-linux-gnu, libc6-dev-s390x-cross
 

@@ -162,6 +162,8 @@ LongInt TmpSymLogDepth;
 
 static LongInt next_loc_handle;
 
+Boolean underscore_predef_symbols;
+
 typedef struct sSymbolEntry
 {
   TTree Tree;
@@ -1683,6 +1685,17 @@ DECLARE_AS_EVAL_CB(function_eval_cb)
   return e_eval_none;
 }
 
+static Boolean is_predefined_symbol(const char *p_arg, const char *p_name)
+{
+  if (underscore_predef_symbols)
+  {
+    if (*p_arg != '_')
+      return False;
+    p_arg++;
+  }
+  return !as_strcasecmp(p_arg, p_name);
+}
+
 void EvalStrExpressionWithCallback(const tStrComp *pExpr, TempResult *pErg, as_eval_flags_t eval_flags, as_eval_cb_data_t *p_callback_data)
 {
   Boolean OK;
@@ -2209,31 +2222,31 @@ func_exit2:
 
   /* interne Symbole ? */
 
-  if (!as_strcasecmp(CopyComp.str.p_str, "MOMFILE"))
+  if (is_predefined_symbol(CopyComp.str.p_str, "MOMFILE"))
   {
     as_tempres_set_c_str(pErg, CurrFileName);
     LEAVE;
   }
 
-  if (!as_strcasecmp(CopyComp.str.p_str, "MOMLINE"))
+  if (is_predefined_symbol(CopyComp.str.p_str, "MOMLINE"))
   {
     as_tempres_set_int(pErg, CurrLine);
     LEAVE;
   }
 
-  if (!as_strcasecmp(CopyComp.str.p_str, "MOMPASS"))
+  if (is_predefined_symbol(CopyComp.str.p_str, "MOMPASS"))
   {
     as_tempres_set_int(pErg, PassNo);
     LEAVE;
   }
 
-  if (!as_strcasecmp(CopyComp.str.p_str, "MOMSECTION"))
+  if (is_predefined_symbol(CopyComp.str.p_str, "MOMSECTION"))
   {
     as_tempres_set_c_str(pErg, GetSectionName(MomSectionHandle));
     LEAVE;
   }
 
-  if (!as_strcasecmp(CopyComp.str.p_str, "MOMSEGMENT"))
+  if (is_predefined_symbol(CopyComp.str.p_str, "MOMSEGMENT"))
   {
     as_tempres_set_c_str(pErg, SegNames[ActPC]);
     LEAVE;
@@ -3217,6 +3230,61 @@ void EnterNoneSymbol(const struct sStrComp *p_name)
   }
   else
     EnterLocSymbol(p_new);
+}
+
+/*!------------------------------------------------------------------------
+ * \fn     enter_predefined_int_symbol(const char *p_name, LargeInt value, as_addrspace_t addrspace, Boolean may_change)
+ * \brief  add pre-defined integer symbol to symbol table
+ * \param  p_name name of symbol (may obtain underscore)
+ * \param  value value of symbol
+ * \param  addrspace address space the symbol belongs to
+ * \param  may_change enter as constant or variable?
+ * ------------------------------------------------------------------------ */
+
+void enter_predefined_int_symbol(const char *p_name, LargeInt value, as_addrspace_t addrspace, Boolean may_change)
+{
+  String tmp_comp_str;
+  tStrComp tmp_comp;
+
+  StrCompMkTemp(&tmp_comp, tmp_comp_str, sizeof(tmp_comp_str));
+  as_snprintf(tmp_comp_str, sizeof(tmp_comp_str), "%s%s", underscore_predef_symbols ? "_" : "", p_name);
+  EnterIntSymbol(&tmp_comp, value, addrspace, may_change);
+}
+
+/*!------------------------------------------------------------------------
+ * \fn     enter_predefined_float_symbol(const char *p_name, as_float_t value, Boolean may_change)
+ * \brief  add pre-defined integer symbol to symbol table
+ * \param  p_name name of symbol (may obtain underscore)
+ * \param  value value of symbol
+ * \param  may_change enter as constant or variable?
+ * ------------------------------------------------------------------------ */
+
+void enter_predefined_float_symbol(const char *p_name, as_float_t value, Boolean may_change)
+{
+  String tmp_comp_str;
+  tStrComp tmp_comp;
+
+  StrCompMkTemp(&tmp_comp, tmp_comp_str, sizeof(tmp_comp_str));
+  as_snprintf(tmp_comp_str, sizeof(tmp_comp_str), "%s%s", underscore_predef_symbols ? "_" : "", p_name);
+  EnterFloatSymbol(&tmp_comp, value, may_change);
+}
+
+/*!------------------------------------------------------------------------
+ * \fn     enter_predefined_string_symbol(const char *p_name, const char *p_value, Boolean may_change)
+ * \brief  add pre-defined string symbol to symbol table
+ * \param  p_name name of symbol (may obtain underscore)
+ * \param  p_value value of symbol
+ * \param  may_change enter as constant or variable?
+ * ------------------------------------------------------------------------ */
+
+void enter_predefined_string_symbol(const char *p_name, const char *p_value, Boolean may_change)
+{
+  String tmp_comp_str;
+  tStrComp tmp_comp;
+
+  StrCompMkTemp(&tmp_comp, tmp_comp_str, sizeof(tmp_comp_str));
+  as_snprintf(tmp_comp_str, sizeof(tmp_comp_str), "%s%s", underscore_predef_symbols ? "_" : "", p_name);
+  EnterStringSymbol(&tmp_comp, p_value, may_change);
 }
 
 static void AddReference(PSymbolEntry Node)
@@ -4240,12 +4308,9 @@ void ResetSymbolDefines(void)
 
 void SetFlag(Boolean *Flag, const char *Name, Boolean Wert)
 {
-  tStrComp TmpComp;
-
   *Flag = Wert;
-  StrCompMkTemp(&TmpComp, (char*)Name, 0);
   PushLocHandle(-1);
-  EnterIntSymbol(&TmpComp, *Flag ? 1 : 0, SegNone, True);
+  enter_predefined_int_symbol(Name, *Flag ? 1 : 0, SegNone, True);
   PopLocHandle();
 }
 
@@ -4880,9 +4945,17 @@ static as_cmd_result_t cmd_radix(Boolean negate, const char *p_arg)
   }
 }
 
+static as_cmd_result_t cmd_underscore_predef_symbols(Boolean negate, const char *p_arg)
+{
+  UNUSED(p_arg);
+  underscore_predef_symbols = !negate;
+  return e_cmd_ok;
+}
+
 static const as_cmd_rec_t asmpars_params[] =
 {
   { "radix"     , cmd_radix       },
+  { "underscore-predef-symbols", cmd_underscore_predef_symbols },
 };
 
 void asmpars_init(void)

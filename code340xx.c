@@ -444,13 +444,10 @@ static adr_mode_t decode_adr(const tStrComp *p_arg, adr_vals_t *p_vals)
 
 static void set_coproc(unsigned new_coproc)
 {
-  tStrComp tmp_comp;
-
   coproc_set = True;
   coproc = new_coproc;
   PushLocHandle(-1);
-  StrCompMkTemp(&tmp_comp, (char*)coproc_name, 0);
-  EnterIntSymbol(&tmp_comp, coproc, SegNone, True);
+  enter_predefined_int_symbol(coproc_name, coproc, SegNone, True);
   PopLocHandle();
 }
 

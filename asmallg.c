@@ -149,10 +149,7 @@ static void SetCPUCore(const tCPUDef *pCPUDef, const tStrComp *pCPUArgs)
   int Digit, Base;
   const char *pRun;
 
-  tStrComp TmpComp;
   static const char Default_CommentLeadIn[] = { ';', '\0', '\0' };
-  String TmpCompStr;
-  StrCompMkTemp(&TmpComp, TmpCompStr, sizeof(TmpCompStr));
 
   strmaxcpy(MomCPUIdent, pCPUDef->Name, sizeof(MomCPUIdent));
   MomCPU = pCPUDef->Orig;
@@ -168,8 +165,8 @@ static void SetCPUCore(const tCPUDef *pCPUDef, const tStrComp *pCPUArgs)
       HCPU = (HCPU << 4) + Digit;
   }
 
-  strmaxcpy(TmpCompStr, MomCPUName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, HCPU, SegNone, True);
-  strmaxcpy(TmpCompStr, MomCPUIdentName, sizeof(TmpCompStr)); EnterStringSymbol(&TmpComp, MomCPUIdent, True);
+  enter_predefined_int_symbol(MomCPUName, HCPU, SegNone, True);
+  enter_predefined_string_symbol(MomCPUIdentName, MomCPUIdent, True);
 
   InternSymbol = Default_InternSymbol;
   IntConstModeIBMNoTerm = False;
@@ -1107,9 +1104,6 @@ static void CodeRESTORE(Word Index)
   else if (!FirstSaveState) WrError(ErrNum_NoSaveFrame);
   else
   {
-    tStrComp TmpComp;
-    String TmpCompStr;
-
     Old = FirstSaveState; FirstSaveState = Old->Next;
     if (Old->SavePC != ActPC)
     {
@@ -1118,11 +1112,12 @@ static void CodeRESTORE(Word Index)
     }
     if (Old->SaveCPU != MomCPU)
     {
+      tStrComp TmpComp;
+
       StrCompMkTemp(&TmpComp, Old->pSaveCPUArgs, 0);
       SetCPUByType(Old->SaveCPU, &TmpComp);
     }
-    StrCompMkTemp(&TmpComp, TmpCompStr, sizeof(TmpCompStr));
-    strmaxcpy(TmpCompStr, ListOnName, sizeof(TmpCompStr)); EnterIntSymbol(&TmpComp, ListOn = Old->SaveListOn, SegNone, True);
+    enter_predefined_int_symbol(ListOnName, ListOn = Old->SaveListOn, SegNone, True);
     SetLstMacroExp(Old->SaveLstMacroExp);
     LstMacroExpModDefault = Old->SaveLstMacroExpModDefault;
     LstMacroExpModOverride = Old->SaveLstMacroExpModOverride;
