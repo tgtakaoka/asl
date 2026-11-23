@@ -82,7 +82,7 @@ static LongInt GetIfVal(const tStrComp *pCond)
   Tmp = EvalStrIntExpressionWithFlags(pCond, Int32, &IfOK, &Flags);
   if (mFirstPassUnknown(Flags) || !IfOK)
   {
-    Tmp = 1;
+    Tmp = 0;
     if (mFirstPassUnknown(Flags)) WrError(ErrNum_FirstPassCalc);
   }
 
@@ -95,6 +95,11 @@ static void AddBoolFlag(Boolean Flag)
   strmaxcpy(ListLine, Flag ? "=>TRUE" : "=>FALSE", STRINGSIZE);
 }
 
+static LongInt set_non_eval_flag(void)
+{
+  strmaxcpy(ListLine, "(NON-EVAL)", STRINGSIZE);
+  return 1;
+}
 
 static void PushIF(LongInt IfExpr)
 {
@@ -115,7 +120,10 @@ static void CodeIF(Word code)
   ActiveIF = IfAsm;
 
   if (!IfAsm)
+  {
     IfExpr = 1;
+    set_non_eval_flag();
+  }
   else if (!ChkArgCnt(1, 1))
     IfExpr = 1;
   else
@@ -132,7 +140,8 @@ static void CodeIFDEF(Word Negate)
 
   ActiveIF = IfAsm;
 
-  if (!IfAsm) IfExpr = 1;
+  if (!IfAsm)
+    IfExpr = set_non_eval_flag();
   else if (!ChkArgCnt(1, 1))
     IfExpr = 1;
   else
@@ -158,7 +167,8 @@ static void code_ifsymexist(Word negate)
 
   ActiveIF = IfAsm;
 
-  if (!IfAsm) if_expr = 1;
+  if (!IfAsm)
+    if_expr = set_non_eval_flag();
   else if (!ChkArgCnt(1, 1))
     if_expr = 1;
   else
@@ -180,7 +190,7 @@ static void CodeIFUSED(Word Negate)
   ActiveIF = IfAsm;
 
   if (!IfAsm)
-    IfExpr = 1;
+    IfExpr = set_non_eval_flag();
   else if (!ChkArgCnt(1, 1))
     IfExpr = 1;
   else
@@ -201,7 +211,7 @@ void CodeIFEXIST(Word Negate)
   ActiveIF = IfAsm;
 
   if (!IfAsm)
-    IfExpr = 1;
+    IfExpr = set_non_eval_flag();
   else if (!ChkArgCnt(1, 1))
     IfExpr = 1;
   else
@@ -233,7 +243,7 @@ static void CodeIFB(Word Negate)
   ActiveIF = IfAsm;
 
   if (!IfAsm)
-    IfExpr = 1;
+    IfExpr = set_non_eval_flag();
   else
   {
     Boolean Blank = True;
@@ -261,12 +271,14 @@ static void CodeELSEIF(Word code)
   {
     if (FirstIfSave->SaveIfAsm)
       AddBoolFlag(IfAsm = (!FirstIfSave->CaseFound));
+    else
+      (void)set_non_eval_flag();
     FirstIfSave->State = IfState_IFELSE;
   }
   else if (ArgCnt == 1)
   {
     if (!FirstIfSave->SaveIfAsm)
-      IfExpr = 1;
+      IfExpr = set_non_eval_flag();
     else if (FirstIfSave->CaseFound)
       IfExpr = 0;
     else
@@ -309,7 +321,7 @@ static void EvalIfExpression(const tStrComp *pCond, TempResult *erg)
   EvalStrExpression(pCond, erg);
   if ((erg->Typ == TempNone) || mFirstPassUnknown(erg->Flags))
   {
-    as_tempres_set_int(erg, 1);
+    as_tempres_set_int(erg, 0);
     if (mFirstPassUnknown(erg->Flags))
       WrError(ErrNum_FirstPassCalc);
   }

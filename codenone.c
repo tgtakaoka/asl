@@ -47,6 +47,7 @@ static void switch_to_none(void)
 {
   TurnWords = False;
   SetIntConstMode(eIntConstModeMoto);
+  ModifyIntConstModeByMask(0, 1 << eIntFormatCHex);
 
   PCSymbol = "";
   HeaderID = 0x00;

@@ -211,11 +211,14 @@ typedef struct sCToken
   ChunkList Usage;
 } TCToken, *PCToken;
 
-typedef struct sLocHeap
+typedef struct local_handle_heap
 {
-  struct sLocHeap *Next;
-  LongInt Cont;
-} TLocHeap, *PLocHandle;
+  struct local_handle_heap *p_next;
+  LongInt save_mom_loc_handle,
+          save_fwd_sym_counter,
+          save_back_sym_counter,
+          save_tmp_sym_counter;
+} local_handle_heap_t;
 
 typedef struct sRegDefList
 {
@@ -237,7 +240,7 @@ static PDefSymbol FirstDefSymbol;
 /*static*/ PCToken FirstSection;
 static Boolean DoRefs,              /* Querverweise protokollieren */
                RegistersDefined;
-static PLocHandle FirstLocHandle;
+static local_handle_heap_t *p_local_handle_heap;
 static PSymbolStack FirstStack;
 static PCToken MomSection;
 static char *LastGlobSymbol;
@@ -269,7 +272,7 @@ void AsmParsInit(void)
 
   FirstLocSymbol = NULL; MomLocHandle = -1; SetMomSection(-1);
   FirstSection = NULL;
-  FirstLocHandle = NULL;
+  p_local_handle_heap = NULL;
   FirstStack = NULL;
   FirstFunction = NULL;
   DoRefs = True;
@@ -3400,20 +3403,20 @@ static PSymbolEntry FindLocNode_FNode(const char *Name, TempType SearchType, Lon
 
 static PSymbolEntry FindLocNode(const char *p_name, TempType SearchType)
 {
-  PLocHandle RunLocHandle;
+  local_handle_heap_t *p_run_loc_handle;
   PSymbolEntry Result = NULL;
 
   Result = FindLocNode_FNode(p_name, SearchType, MomLocHandle);
   if (Result)
     return Result;
 
-  RunLocHandle = FirstLocHandle;
-  while ((RunLocHandle) && (RunLocHandle->Cont != -1))
+  p_run_loc_handle = p_local_handle_heap;
+  while (p_run_loc_handle && (p_run_loc_handle->save_mom_loc_handle != -1))
   {
-    Result = FindLocNode_FNode(p_name, SearchType, RunLocHandle->Cont);
+    Result = FindLocNode_FNode(p_name, SearchType, p_run_loc_handle->save_mom_loc_handle);
     if (Result)
       break;
-    RunLocHandle = RunLocHandle->Next;
+    p_run_loc_handle = p_run_loc_handle->p_next;
   }
 
   return Result;
@@ -4725,23 +4728,33 @@ LongInt GetLocHandle(void)
 
 void PushLocHandle(LongInt NewLoc)
 {
-  PLocHandle NewLocHandle;
+  local_handle_heap_t *p_new_loc_handle;
 
-  NewLocHandle = (PLocHandle) malloc(sizeof(TLocHeap));
-  NewLocHandle->Cont = MomLocHandle;
-  NewLocHandle->Next = FirstLocHandle;
-  FirstLocHandle = NewLocHandle; MomLocHandle = NewLoc;
+  p_new_loc_handle = (local_handle_heap_t*) malloc(sizeof(*p_new_loc_handle));
+  p_new_loc_handle->save_mom_loc_handle = MomLocHandle;
+  p_new_loc_handle->save_fwd_sym_counter = FwdSymCounter; FwdSymCounter = 0;
+  p_new_loc_handle->save_back_sym_counter = BackSymCounter; BackSymCounter = 0;
+  p_new_loc_handle->save_tmp_sym_counter = TmpSymCounter; TmpSymCounter = 0;
+
+  p_new_loc_handle->p_next = p_local_handle_heap;
+  p_local_handle_heap = p_new_loc_handle;
+
+  MomLocHandle = NewLoc;
 }
 
 void PopLocHandle(void)
 {
-  PLocHandle OldLocHandle;
+  local_handle_heap_t *p_old_loc_handle;
 
-  OldLocHandle = FirstLocHandle;
-  if (!OldLocHandle) return;
-  MomLocHandle = OldLocHandle->Cont;
-  FirstLocHandle = OldLocHandle->Next;
-  free(OldLocHandle);
+  p_old_loc_handle = p_local_handle_heap;
+  if (!p_old_loc_handle) return;
+  MomLocHandle = p_old_loc_handle->save_mom_loc_handle;
+  FwdSymCounter = p_old_loc_handle->save_fwd_sym_counter;
+  BackSymCounter = p_old_loc_handle->save_back_sym_counter;
+  TmpSymCounter = p_old_loc_handle->save_tmp_sym_counter;
+
+  p_local_handle_heap = p_old_loc_handle->p_next;
+  free(p_old_loc_handle);
 }
 
 void ClearLocStack(void)

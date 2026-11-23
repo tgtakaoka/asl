@@ -6668,7 +6668,18 @@ static void InternSymbol_68K(char *pArg, TempResult *pResult)
 
 static Boolean DecodeAttrPart_68K(void)
 {
-  return DecodeMoto16AttrSize(*AttrPart.str.p_str, &AttrPartOpSize[0], False);
+  if (!DecodeMoto16AttrSize(*AttrPart.str.p_str, &AttrPartOpSize[0], False))
+    return False;
+
+  /* Allow multi-character attribute only for FMOVE.P{...} */
+
+  if ((strlen(AttrPart.str.p_str) > 1)
+   && (!Memo("FMOVE") || (AttrPartOpSize[0] != eSymbolSizeFloatDec96Bit) || (AttrPart.str.p_str[1] != '{')))
+  {
+    WrStrErrorPos(ErrNum_UndefAttr, &AttrPart);
+    return False;
+  }
+  return True;
 }
 
 static void MakeCode_68K(void)
