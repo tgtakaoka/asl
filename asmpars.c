@@ -1346,8 +1346,8 @@ func_exit:
 
 typedef enum { e_expand_chk_none, e_expand_chk_upto, e_expand_chk_empty_upto } expand_chk_t;
 
-static PSymbolEntry ExpandAndFindNodeRet(const struct sStrComp *pName, struct sStrComp *p_expanded_name, TempType SearchType, Boolean SearchLocal, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error);
-static PSymbolEntry ExpandAndFindNode(const struct sStrComp *pName, TempType SearchType, Boolean SearchLocal, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error);
+static PSymbolEntry ExpandAndFindNodeRet(const struct sStrComp *pName, struct sStrComp *p_expanded_name, TempType SearchType, as_search_symbol_table_t search_symbol_tables, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error);
+static PSymbolEntry ExpandAndFindNode(const struct sStrComp *pName, TempType SearchType, as_search_symbol_table_t search_symbol_tables, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error);
 
 /*!------------------------------------------------------------------------
  * \fn     EvalResultClear(tEvalResult *pResult)
@@ -1718,6 +1718,7 @@ void EvalStrExpressionWithCallback(const tStrComp *pExpr, TempResult *pErg, as_e
   unsigned PromotedAddrSpaceMask;
   tSymbolSize PromotedDataSize;
   as_eval_cb_data_stack_t cb_data_stack;
+  as_search_symbol_table_t search_tables = e_search_table_both;
 
   ChkStack();
 
@@ -1745,8 +1746,16 @@ void EvalStrExpressionWithCallback(const tStrComp *pExpr, TempResult *pErg, as_e
   /* sort out local symbols like - and +++.  Do it now to get them out of the
      formula parser's way. */
 
-  if (chk_tmp_2(CopyComp.str.p_str, STRINGSIZE, &CopyComp, e_symbol_source_none) == e_chk_tmp_error)
-    LEAVE;
+  switch (chk_tmp_2(CopyComp.str.p_str, STRINGSIZE, &CopyComp, e_symbol_source_none))
+  {
+    case e_chk_tmp_error:
+      LEAVE;
+    case e_chk_tmp_yes:
+      search_tables = (MomLocHandle == -1) ? e_search_table_global : e_search_table_local;
+      break;
+    default:
+      break;
+  }
   StrCompCopy(&STempComp, &CopyComp);
 
   /* Programmzaehler ? */
@@ -2262,7 +2271,7 @@ func_exit2:
     tStrComp exp_name;
 
     StrCompMkTemp(&exp_name, exp_name_buf, sizeof(exp_name_buf));
-    LookupSymbolRet(&CopyComp, &exp_name, pErg, True, TempAll, eval_flags, NULL);
+    LookupSymbolRet(&CopyComp, &exp_name, pErg, True, TempAll, search_tables, eval_flags, NULL);
 
     /* no forward reference entries if just ifdef was queried: */
 
@@ -2559,7 +2568,7 @@ tErrorNum EvalStrRegExpressionWithResult(const struct sStrComp *pExpr, tRegDescr
 
   EvalResultClear(pEvalResult);
 
-  pEntry = ExpandAndFindNode(pExpr, TempAll, True, e_expand_chk_empty_upto, NULL);
+  pEntry = ExpandAndFindNode(pExpr, TempAll, e_search_table_both, e_expand_chk_empty_upto, NULL);
   if (!pEntry)
     return ErrNum_SymbolUndef;
   if (pEntry->SymWert.Typ != TempReg)
@@ -3423,16 +3432,16 @@ static PSymbolEntry FindLocNode(const char *p_name, TempType SearchType)
 }
 
 /*!------------------------------------------------------------------------
- * \fn     FindNode(const tStrComp *p_exp_name, TempType SearchType, Boolean SearchLocal, lookup_symbol_error_t *p_lookup_error)
+ * \fn     FindNode(const tStrComp *p_exp_name, TempType SearchType, as_search_symbol_table_t search_symbol_tables, lookup_symbol_error_t *p_lookup_error)
  * \brief  find node in global and/or local symbol table
  * \param  p_exp_name name of symbol to search
  * \param  SearchType data type to search for
- * \param  SearchLocal search in local table as well
+ * \param  search search in global/local table?
  * \param  p_lookup_error may return e_lookup_error_getsymsection if NULL due to invalid section spec
  * \return * to node or NULL
  * ------------------------------------------------------------------------ */
 
-static PSymbolEntry FindNode(const tStrComp *p_exp_name, TempType SearchType, Boolean SearchLocal, lookup_symbol_error_t *p_lookup_error)
+static PSymbolEntry FindNode(const tStrComp *p_exp_name, TempType SearchType, as_search_symbol_table_t search_symbol_tables, lookup_symbol_error_t *p_lookup_error)
 {
   String name;
   tStrComp name_comp;
@@ -3452,11 +3461,11 @@ static PSymbolEntry FindNode(const tStrComp *p_exp_name, TempType SearchType, Bo
     return NULL;
   }
   if (DestSection != -2)
-    SearchLocal = False;
+    search_symbol_tables &= ~e_search_table_local;
 
-  if (SearchLocal && (MomLocHandle != -1))
+  if ((search_symbol_tables & e_search_table_local) && (MomLocHandle != -1))
     p_result = FindLocNode(name_comp.str.p_str, SearchType);
-  if (!p_result)
+  if (!p_result && (search_symbol_tables & e_search_table_global))
     p_result = FindGlobNode(name_comp.str.p_str, SearchType, DestSection);
   if (!p_result && p_lookup_error)
     *p_lookup_error = e_lookup_error_notfound;
@@ -3464,17 +3473,17 @@ static PSymbolEntry FindNode(const tStrComp *p_exp_name, TempType SearchType, Bo
 }
 
 /*!------------------------------------------------------------------------
- * \fn     ExpandAndFindNode(const struct sStrComp *pName, TempType SearchType, Boolean SearchLocal, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error)
+ * \fn     ExpandAndFindNode(const struct sStrComp *pName, TempType SearchType, Boolean SearchGlobal, as_search_symbol_table_t search_symbol_tables, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error)
  * \brief  expand, optionally check and find node in global and/or local symbol table
  * \param  pComp name of symbol to expand & search
  * \param  SearchType data type to search for
- * \param  SearchLocal search in local table as well
+ * \param  searchGlobal search in global/local table?
  * \param  chk preliminary checks to perform
  * \param  p_lookup_error may return != e_lookup_error_none if NULL due to symbol syntax error
  * \return * to node or NULL
  * ------------------------------------------------------------------------ */
 
-PSymbolEntry ExpandAndFindNodeRet(const struct sStrComp *pName, struct sStrComp *p_exp_name, TempType SearchType, Boolean SearchLocal, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error)
+PSymbolEntry ExpandAndFindNodeRet(const struct sStrComp *pName, struct sStrComp *p_exp_name, TempType SearchType, as_search_symbol_table_t search_symbol_tables, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error)
 {
   const tStrComp *p_exp_name_ret;
   const char *pKlPos;
@@ -3499,16 +3508,16 @@ PSymbolEntry ExpandAndFindNodeRet(const struct sStrComp *pName, struct sStrComp 
     }
   }
 
-  return FindNode(p_exp_name_ret, SearchType, SearchLocal, p_lookup_error);
+  return FindNode(p_exp_name_ret, SearchType, search_symbol_tables, p_lookup_error);
 }
 
-PSymbolEntry ExpandAndFindNode(const struct sStrComp *pName, TempType SearchType, Boolean SearchLocal, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error)
+PSymbolEntry ExpandAndFindNode(const struct sStrComp *pName, TempType SearchType, as_search_symbol_table_t search_symbol_tables, expand_chk_t chk, lookup_symbol_error_t *p_lookup_error)
 {
   String exp_name_buf;
   tStrComp exp_name;
 
   StrCompMkTemp(&exp_name, exp_name_buf, sizeof(exp_name_buf));
-  return ExpandAndFindNodeRet(pName, &exp_name, SearchType, SearchLocal, chk, p_lookup_error);
+  return ExpandAndFindNodeRet(pName, &exp_name, SearchType, search_symbol_tables, chk, p_lookup_error);
 }
 
 /**
@@ -3526,11 +3535,12 @@ void SetSymbolType(const tStrComp *pName, Byte NTyp)
 }
 **/
 
-void LookupSymbolRet(const struct sStrComp *pComp, struct sStrComp *p_exp_name, TempResult *pValue, Boolean WantRelocs, TempType ReqType,
-                  as_eval_flags_t eval_flags, as_symbol_entry_flags_t *p_symbol_entry_flags)
+void LookupSymbolRet(const struct sStrComp *pComp, struct sStrComp *p_exp_name, TempResult *pValue, Boolean WantRelocs,
+                     TempType ReqType, as_search_symbol_table_t search_symbol_tables,
+                     as_eval_flags_t eval_flags, as_symbol_entry_flags_t *p_symbol_entry_flags)
 {
   lookup_symbol_error_t lookup_error;
-  PSymbolEntry pEntry = ExpandAndFindNodeRet(pComp, p_exp_name, ReqType, True, e_expand_chk_upto, &lookup_error);
+  PSymbolEntry pEntry = ExpandAndFindNodeRet(pComp, p_exp_name, ReqType, search_symbol_tables, e_expand_chk_upto, &lookup_error);
 
   if (pEntry)
   {
@@ -3609,14 +3619,15 @@ void LookupSymbolRet(const struct sStrComp *pComp, struct sStrComp *p_exp_name, 
   }
 }
 
-void LookupSymbol(const struct sStrComp *pComp, TempResult *pValue, Boolean WantRelocs, TempType ReqType,
+void LookupSymbol(const struct sStrComp *pComp, TempResult *pValue, Boolean WantRelocs,
+                  TempType ReqType, as_search_symbol_table_t search_symbol_tables,
                   as_eval_flags_t eval_flags, as_symbol_entry_flags_t *p_symbol_entry_flags)
 {
   String exp_name_buf;
   tStrComp exp_name;
 
   StrCompMkTemp(&exp_name, exp_name_buf, sizeof(exp_name_buf));
-  LookupSymbolRet(pComp, &exp_name, pValue, WantRelocs, ReqType, eval_flags, p_symbol_entry_flags);
+  LookupSymbolRet(pComp, &exp_name, pValue, WantRelocs, ReqType, search_symbol_tables, eval_flags, p_symbol_entry_flags);
 }
 /*!------------------------------------------------------------------------
  * \fn     SetSymbolOrStructElemSize(const struct sStrComp *pName, tSymbolSize Size)
@@ -3636,7 +3647,7 @@ void SetSymbolOrStructElemSize(const struct sStrComp *pName, tSymbolSize Size)
 
     HRef = DoRefs;
     DoRefs = False;
-    pEntry = ExpandAndFindNode(pName, TempInt, True, e_expand_chk_none, NULL);
+    pEntry = ExpandAndFindNode(pName, TempInt, e_search_table_both, e_expand_chk_none, NULL);
     if (pEntry)
       pEntry->SymWert.DataSize = Size;
     DoRefs = HRef;
@@ -3666,7 +3677,7 @@ Boolean IsSymbolDefined(const struct sStrComp *pName)
   return ret;
 #else
   lookup_symbol_error_t error_on_find;
-  PSymbolEntry pEntry = ExpandAndFindNode(pName, TempAll, True, e_expand_chk_upto, &error_on_find);
+  PSymbolEntry pEntry = ExpandAndFindNode(pName, TempAll, e_search_table_both, e_expand_chk_upto, &error_on_find);
   if (error_on_find)
     WrStrErrorPos(ErrNum_InvSymName, pName);
 
@@ -3684,7 +3695,7 @@ Boolean IsSymbolDefined(const struct sStrComp *pName)
 Boolean is_symbol_existing(const struct sStrComp *p_name)
 {
   lookup_symbol_error_t error_on_find;
-  PSymbolEntry p_entry = ExpandAndFindNode(p_name, TempAll, True, e_expand_chk_upto, &error_on_find);
+  PSymbolEntry p_entry = ExpandAndFindNode(p_name, TempAll, e_search_table_both, e_expand_chk_upto, &error_on_find);
   if (error_on_find == e_lookup_error_namecheck)
     WrStrErrorPos(ErrNum_InvSymName, p_name);
 
@@ -3715,7 +3726,7 @@ static Boolean update_and_get_used(TSymbolEntry *p_entry)
 Boolean IsSymbolUsed(const struct sStrComp *pName)
 {
   lookup_symbol_error_t lookup_error;
-  PSymbolEntry pEntry = ExpandAndFindNode(pName, TempAll, True, e_expand_chk_upto, &lookup_error);
+  PSymbolEntry pEntry = ExpandAndFindNode(pName, TempAll, e_search_table_both, e_expand_chk_upto, &lookup_error);
   if (lookup_error == e_lookup_error_namecheck)
     WrStrErrorPos(ErrNum_InvSymName, pName);
 
@@ -3741,7 +3752,7 @@ as_addrspace_t addrspace_from_mask(unsigned mask)
 
 Integer GetSymbolType(const struct sStrComp *pName)
 {
-  PSymbolEntry pEntry = ExpandAndFindNode(pName, TempAll, True, e_expand_chk_none, NULL);
+  PSymbolEntry pEntry = ExpandAndFindNode(pName, TempAll, e_search_table_both, e_expand_chk_none, NULL);
 
   if (!pEntry)
     return -1;
@@ -4056,7 +4067,7 @@ Boolean PushSymbol(const tStrComp *pSymName, const tStrComp *pStackName)
   if (!p_exp_sym_name)
     return False;
 
-  pSrc = FindNode(p_exp_sym_name, TempAll, False, NULL);
+  pSrc = FindNode(p_exp_sym_name, TempAll, e_search_table_global, NULL);
   if (!pSrc)
   {
     WrStrErrorPos(ErrNum_SymbolUndef, pSymName);
@@ -4104,7 +4115,7 @@ Boolean PopSymbol(const tStrComp *pSymName, const tStrComp *pStackName)
   if (!p_exp_sym_name)
     return False;
 
-  pDest = FindNode(p_exp_sym_name, TempAll, False, NULL);
+  pDest = FindNode(p_exp_sym_name, TempAll, e_search_table_global, NULL);
   if (!pDest)
   {
     WrStrErrorPos(ErrNum_SymbolUndef, pSymName);

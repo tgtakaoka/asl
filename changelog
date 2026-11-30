@@ -1,3 +1,11 @@
+2026-11-30 [1.42 Bld 318]
+
+- Bugfix      : Correct a couple of spelling and formatting errors
+                in manual pages (Contribution by Moshe Piekarski).
+- Bugfix      : Nameless symbols within a macro body may only resolve
+                to nameless symbols in same body
+- Addition    : Add -dateformat and -timeformat command line options.
+
 2026-11-23 [1.42 Bld 317]
 
 - Bugfix      : Detect & report invalid multi-character instruction

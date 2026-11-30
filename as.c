@@ -4416,6 +4416,22 @@ static as_cmd_result_t CMD_MaxSymPass(Boolean Negate, const char *pArg)
   }
 }
 
+static as_cmd_result_t cmd_dateformat(Boolean negate, const char *p_arg)
+{
+  if (!negate && !p_arg)
+    return e_cmd_err;
+  NLS_SetDateStringFormat(negate ? NULL : p_arg);
+  return negate ? e_cmd_ok: e_cmd_arg;
+}
+
+static as_cmd_result_t cmd_timeformat(Boolean negate, const char *p_arg)
+{
+  if (!negate && !p_arg)
+    return e_cmd_err;
+  NLS_SetTimeStringFormat(negate ? NULL : p_arg);
+  return negate ? e_cmd_ok: e_cmd_arg;
+}
+
 static const as_cmd_rec_t ASParams[] =
 {
   { "A"             , CMD_BalanceTree     },
@@ -4425,6 +4441,7 @@ static const as_cmd_rec_t ASParams[] =
   { "c"             , CMD_ShareC          },
   { "CPU"           , CMD_SetCPU          },
   { "D"             , CMD_DefSymbol       },
+  { "dateformat"    , cmd_dateformat      },
   { "E"             , CMD_ErrorPath       },
   { "g"             , CMD_DebugMode       },
   { "fred"          , cmd_fred            },
@@ -4455,6 +4472,7 @@ static const as_cmd_rec_t ASParams[] =
   { "olist"         , CMD_ListOutFile     },
   { "list-macro-handles", CMD_ListMacroHandles },
   { "t"             , CMD_ListMask        },
+  { "timeformat"    , cmd_timeformat      },
   { "u"             , CMD_UseList         },
   { "U"             , CMD_CaseSensitive   },
   { "w"             , CMD_SuppWarns       },

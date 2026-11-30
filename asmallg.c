@@ -636,7 +636,7 @@ static void CodeSHARED(Word Index)
   else
    forallargs (pArg, True)
    {
-     LookupSymbol(pArg, &t, False, TempAll, e_eval_flag_none, &symbol_flags);
+     LookupSymbol(pArg, &t, False, TempAll, e_search_table_both, e_eval_flag_none, &symbol_flags);
 
      switch (t.Typ)
      {
@@ -710,7 +710,7 @@ static void CodeEXPORT(Word Index)
 
   forallargs (pArg, True)
   {
-    LookupSymbol(pArg, &t, True, TempInt, e_eval_flag_none, NULL);
+    LookupSymbol(pArg, &t, True, TempInt, e_search_table_both, e_eval_flag_none, NULL);
     if (TempNone == t.Typ)
       continue;
     if (t.Relocs == NULL)

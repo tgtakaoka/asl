@@ -58,6 +58,16 @@ typedef enum
 DefCPPOps_Mask(as_symbol_entry_flags_t)
 #endif
 
+typedef enum
+{
+  e_search_table_global = 1 << 0,
+  e_search_table_local = 1 << 1,
+  e_search_table_both = e_search_table_global | e_search_table_local
+} as_search_symbol_table_t;
+#ifdef __cplusplus
+DefCPPOps_Mask(as_search_symbol_table_t)
+#endif
+
 typedef struct _TFunction
 {
   struct _TFunction *Next;
@@ -169,9 +179,11 @@ extern void EnterRegSymbol(const struct sStrComp *pName, const tRegDescr *Value,
 
 extern void EnterNoneSymbol(const struct sStrComp *pName);
 
-extern void LookupSymbolRet(const struct sStrComp *pName, struct sStrComp *p_exp_name, TempResult *pValue, Boolean WantRelocs, TempType ReqType,
+extern void LookupSymbolRet(const struct sStrComp *pName, struct sStrComp *p_exp_name, TempResult *pValue, Boolean WantRelocs,
+                            TempType ReqType, as_search_symbol_table_t search_symbol_tables,
                             as_eval_flags_t eval_flags, as_symbol_entry_flags_t *p_symbol_entry_flags);
-extern void LookupSymbol(const struct sStrComp *pName, TempResult *pValue, Boolean WantRelocs, TempType ReqType,
+extern void LookupSymbol(const struct sStrComp *pName, TempResult *pValue, Boolean WantRelocs,
+                         TempType ReqType, as_search_symbol_table_t search_symbol_tables,
                          as_eval_flags_t eval_flags, as_symbol_entry_flags_t *p_symbol_entry_flags);
 
 extern void PrintSymbolList(void);

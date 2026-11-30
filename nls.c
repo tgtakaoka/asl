@@ -21,21 +21,29 @@
 
 /*-------------------------------------------------------------------------------*/
 
+#if (defined AS_OS2_NLS) || (defined AS_DOS_NLS)
+typedef enum
+{
+  TimeFormatUSA,
+  TimeFormatEurope,
+  TimeFormatJapan
+} TimeFormat;
+
+typedef enum
+{
+  DateFormatMTY,
+  DateFormatTMY,
+  DateFormatYMT
+} DateFormat;
+#endif
+
 typedef struct
 {
   Word Country;        /* = internationale Vorwahl */
   tCodepage Codepage; /* mom. gewaehlter Zeichensatz */
-  void (*DateString)(Word Year, Word Month, Word Day, char *Dest, size_t DestSize);
-  void (*TimeString)(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize);
-#if (defined AS_OS2_NLS) || (defined AS_DOS_NLS)
-  DateFormat DateFmt;  /* Datumsreihenfolge */
-  const char *DateSep; /* Trennzeichen zwischen Datumskomponenten */
-  TimeFormat TimeFmt;  /* 12/24-Stundenanzeige */
-  const char *TimeSep; /* Trennzeichen zwischen Zeitkomponenten */
-#elif defined AS_LOCALE_NLS
-  const char *DateFmtStr;
-  const char *TimeFmtStr;
-#endif
+  Boolean DateFmtStrOverride, TimeFmtStrOverride;
+  char DateFmtStr[25], DefaultDateFmtStr[25];
+  char TimeFmtStr[25], DefaultTimeFmtStr[25];
   const char *Currency;      /* Waehrungsname */
   CurrFormat CurrFmt;  /* Anzeigeformat Waehrung */
   Byte CurrDecimals;   /* Nachkommastellen Waehrungsbetraege */
@@ -70,6 +78,195 @@ static const char *CodepageNames[eCodepageCnt] =
 
 /*-------------------------------------------------------------------------------*/
 
+/* Win32 strftime() not working? */
+
+#if (defined AS_NO_NLS) || (defined AS_W32_NLS)
+
+/*!------------------------------------------------------------------------
+ * \fn     as_strftime(char *p_dest, size_t dest_cap, const char *p_fmt, const struct tm *p_tm)
+ * \brief  Own implementation of strftime(), in case it is not available or defunct.
+ * \param  p_dest dest buffer
+ * \param  dest_cap capacity of dest buffer
+ * \param  p_fmt format string to execute
+ * \param  p_tm time to print out
+ * \return # of characters written
+ * ------------------------------------------------------------------------ */
+
+static const char month_names[12][10] =
+{
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+};
+
+static const char wday_names[7][10] =
+{
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday"
+};
+
+static size_t as_strftime(char *p_dest, size_t dest_cap, const char *p_fmt, const struct tm *p_tm)
+{
+  if (dest_cap)
+    *p_dest = '\0';
+  while (*p_fmt)
+  {
+    switch (*p_fmt)
+    {
+      case '%':
+        p_fmt++;
+        switch (*p_fmt)
+        {
+          case '\0':
+            break;
+          case 'a':
+            if (p_tm->tm_wday < 8)
+              as_snprcatf(p_dest, dest_cap, "%3.3s", wday_names[p_tm->tm_wday % 7]);
+            goto next;
+          case 'A':
+            if (p_tm->tm_wday < 8)
+              as_snprcatf(p_dest, dest_cap, "%s", wday_names[p_tm->tm_wday % 7]);
+            goto next;
+          case 'b':
+          case 'h':
+            if (p_tm->tm_mon < 12)
+              as_snprcatf(p_dest, dest_cap, "%3.3s", month_names[p_tm->tm_mon]);
+            goto next;
+          case 'B':
+            if (p_tm->tm_mon < 12)
+              as_snprcatf(p_dest, dest_cap, "%s", month_names[p_tm->tm_mon]);
+            goto next;
+          case 'C':
+            as_snprcatf(p_dest, dest_cap, "%u", (unsigned)((p_tm->tm_year + 1900) / 100));
+            goto next;
+          case 'd':
+            as_snprcatf(p_dest, dest_cap, "%02u",
+                        (unsigned)p_tm->tm_mday);
+            goto next;
+          case 'D':
+            as_snprcatf(p_dest, dest_cap, "%02u/%02u/%u",
+                        (unsigned)p_tm->tm_mon,
+                        (unsigned)p_tm->tm_mday,
+                        (unsigned)(p_tm->tm_year + 1900));
+            goto next;
+          case 'e':
+            as_snprcatf(p_dest, dest_cap, "%2u",
+                        (unsigned)p_tm->tm_mday);
+            goto next;
+          case 'F':
+            as_snprcatf(p_dest, dest_cap, "%u-%02u-%02u",
+                        (unsigned)(p_tm->tm_year + 1900),
+                        (unsigned)p_tm->tm_mon,
+                        (unsigned)p_tm->tm_mday);
+            goto next;
+          case 'H':
+            as_snprcatf(p_dest, dest_cap, "%02u",
+                        (unsigned)p_tm->tm_hour);
+            goto next;
+          case 'I':
+            as_snprcatf(p_dest, dest_cap, "%02u",
+                        (unsigned)((p_tm->tm_hour % 12) ? (p_tm->tm_hour % 12) : 12));
+            goto next;
+          case 'j':
+            as_snprcatf(p_dest, dest_cap, "%03u",
+                        (unsigned)(p_tm->tm_yday + 1));
+            goto next;
+          case 'k':
+            as_snprcatf(p_dest, dest_cap, "%2u",
+                        (unsigned)p_tm->tm_hour);
+            goto next;
+          case 'l':
+            as_snprcatf(p_dest, dest_cap, "%2u",
+                        (unsigned)((p_tm->tm_hour % 12) ? (p_tm->tm_hour % 12) : 12));
+            goto next;
+          case 'M':
+            as_snprcatf(p_dest, dest_cap, "%02u",
+                        (unsigned)p_tm->tm_min);
+            goto next;
+          case 'm':
+            as_snprcatf(p_dest, dest_cap, "%u",
+                        (unsigned)(p_tm->tm_mon + 1));
+            goto next;
+          case 'n':
+            as_snprcatf(p_dest, dest_cap, "\n");
+            goto next;
+          case 'p':
+            as_snprcatf(p_dest, dest_cap, "%s",
+                        (p_tm->tm_hour < 12) ? "AM" : "PM");
+            goto next;
+          case 'P':
+            as_snprcatf(p_dest, dest_cap, "%s",
+                        (p_tm->tm_hour < 12) ? "am" : "pm");
+            goto next;
+          case 'R':
+            as_snprcatf(p_dest, dest_cap, "%02u:%02u",
+                        (unsigned)p_tm->tm_hour,
+                        (unsigned)p_tm->tm_min);
+            goto next;
+          case 'S':
+            as_snprcatf(p_dest, dest_cap, "%02u",
+                        (unsigned)p_tm->tm_min);
+            goto next;
+          case 't':
+            as_snprcatf(p_dest, dest_cap, "\t");
+            goto next;
+          case 'T':
+            as_snprcatf(p_dest, dest_cap, "%02u:%02u:%02u",
+                        (unsigned)p_tm->tm_hour,
+                        (unsigned)p_tm->tm_min,
+                        (unsigned)p_tm->tm_sec);
+            goto next;
+          case 'u':
+          {
+            unsigned wday = p_tm->tm_wday % 7;
+            as_snprcatf(p_dest, dest_cap, "%u", wday ? wday : 7);
+            break;
+          }
+          case 'w':
+            as_snprcatf(p_dest, dest_cap, "%u",
+                        (unsigned)(p_tm->tm_wday % 7));
+            break;
+          case 'y':
+            as_snprcatf(p_dest, dest_cap, "%u",
+                        (unsigned)(p_tm->tm_year % 100));
+            goto next;
+          case 'Y':
+            as_snprcatf(p_dest, dest_cap, "%u",
+                        (unsigned)(p_tm->tm_year + 1900));
+            goto next;
+          case '%':
+            as_snprcatf(p_dest, dest_cap, "%%");
+            goto next;
+          default:
+          next: p_fmt++;
+            break;
+        }
+        break;
+      default:
+        as_snprcatf(p_dest, dest_cap, "%c", *p_fmt++);
+    }
+  }
+  return strlen(p_dest);
+}
+
+#else
+# define as_strftime(p_dest, dest_cap, p_fmt, p_tm) strftime(p_dest, dest_cap, p_fmt, p_tm)
+#endif
+
 static void DumpNLSInfo(void)
 {
 #ifdef DEBUG_NLS
@@ -77,43 +274,8 @@ static void DumpNLSInfo(void)
 
   printf("Country      = %d\n", NLSInfo.Country);
   printf("Codepage     = %s\n", CodepageNames[NLSInfo.Codepage]);
-#if (defined AS_OS2_NLS) || (defined AS_DOS_NLS)
-  printf("DateFmt      = ");
-  switch(NLSInfo.DateFmt)
-  {
-    case DateFormatMTY:
-      printf("MTY\n");
-      break;
-    case DateFormatTMY:
-      printf("TMY\n");
-      break;
-    case DateFormatYMT:
-      printf("YMT\n");
-      break;
-    default:
-      printf("???\n");
-  }
-  printf("DateSep      = %s\n", NLSInfo.DateSep);
-  printf("TimeFmt      = ");
-  switch(NLSInfo.TimeFmt)
-  {
-    case TimeFormatUSA:
-      printf("USA\n");
-      break;
-    case TimeFormatEurope:
-      printf("Europe\n");
-      break;
-    case TimeFormatJapan:
-      printf("Japan\n");
-      break;
-    default:
-      printf("???\n");
-  }
-  printf("TimeSep      = %s\n", NLSInfo.TimeSep);
-#elif defined AS_LOCALE_NLS
   printf("DateFmtStr   = %s\n", NLSInfo.DateFmtStr);
   printf("TimeFmtStr   = %s\n", NLSInfo.TimeFmtStr);
-#endif
   printf("Currency     = %s\n", NLSInfo.Currency);
   printf("CurrFmt      = ");
   switch (NLSInfo.CurrFmt)
@@ -303,40 +465,35 @@ void UpCaseFromCodeTable(void)
 
 #if (defined AS_OS2_NLS) || (defined AS_DOS_NLS)
 
-static void DOS_OS2_DateString(Word Year, Word Month, Word Day, char *Dest, size_t DestSize)
+static void build_dos_os2_dateformat(DateFormat format, const char *p_sep)
 {
-  switch (NLSInfo.DateFmt)
+  switch (format)
   {
     case DateFormatMTY:
-      as_snprintf(Dest, DestSize, "%d%s%d%s%d", Month, NLSInfo.DateSep, Day, NLSInfo.DateSep, Year);
+      as_snprintf(NLSInfo.DefaultDateFmtStr, sizeof(NLSInfo.DefaultDateFmtStr),
+                  "%%m%s%%d%s%%Y", p_sep, p_sep);
       break;
     case DateFormatTMY:
-      as_snprintf(Dest, DestSize, "%d%s%d%s%d", Day, NLSInfo.DateSep, Month, NLSInfo.DateSep, Year);
+      as_snprintf(NLSInfo.DefaultDateFmtStr, sizeof(NLSInfo.DefaultDateFmtStr),
+                  "%%d%s%%m%s%%Y", p_sep, p_sep);
       break;
-    case DateFormatYMT:
-      as_snprintf(Dest, DestSize, "%d%s%d%s%d", Year, NLSInfo.DateSep, Month, NLSInfo.DateSep, Day);
+    default: /* DateFormatYMT */
+      as_snprintf(NLSInfo.DefaultDateFmtStr, sizeof(NLSInfo.DefaultDateFmtStr),
+                  "%%Y%s%%m%s%d", p_sep, p_sep);
       break;
   }
 }
 
-static void DOS_OS2_TimeString(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize)
+static void build_dos_os2_timeformat(TimeFormat format, const char *p_sep)
 {
-  Word OriHour;
-
-  OriHour = Hour;
-  if (NLSInfo.TimeFmt == TimeFormatUSA)
-  {
-    Hour %= 12;
-    if (Hour == 0)
-      Hour = 12;
-  }
-  as_snprintf(Dest, DestSize, "%d%s%02d%s%02d", Hour, NLSInfo.TimeSep, Minute, NLSInfo.TimeSep, Second);
-  if (Sec100 < 100)
-    as_snprcatf(Dest, DestSize, "%s%02d", NLSInfo.DecSep, Sec100);
-  if (NLSInfo.TimeFmt == TimeFormatUSA)
-    as_snprcatf(Dest, DestSize, "%c", (OriHour > 12) ? 'p' : 'a');
+  as_snprintf(NLSInfo.DefaultTimeFmtStr, sizeof(NLSInfo.DefaultTimeFmtStr),
+              "%%%c%s%%M%s%%S%s",
+              (format == TimeFormatUSA) ? 'I' : 'H',
+              p_sep, p_sep,
+              (format == TimeFormatUSA) ? " %p" : "");
 }
-#endif /* AS_OS2_NLS || AS_DOS_NLS */
+
+#endif /* AS_OS2_NLS */
 
 /*-------------------------------------------------------------------------------*/
 
@@ -375,12 +532,8 @@ static void QueryInfo(void)
   NLSInfo.Currency = as_strdup(cinfo.szCurrency);
   NLSInfo.CurrDecimals = cinfo.cDecimalPlace;
   NLSInfo.CurrFmt = (CurrFormat) cinfo.fsCurrencyFmt;
-  NLSInfo.DateFmt = (DateFormat) cinfo.fsDateFmt;
-  NLSInfo.DateSep = as_strdup(cinfo.szDateSeparator);
-  NLSInfo.DateString = DOS_OS2_DateString;
-  NLSInfo.TimeFmt = (TimeFormat) cinfo.fsTimeFmt;
-  NLSInfo.TimeSep = as_strdup(cinfo.szTimeSeparator);
-  NLSInfo.TimeString = DOS_OS2_TimeString;
+  build_dos_os2_dateformat((DateFormat) cinfo.fsDateFmt, cinfo.szDateSeparator);
+  build_dos_os2_timeformat((TimeFormat) cinfo.fsTimeFmt, cinfo.szTimeSeparator);
   for (z = 0; z < 256; z++)
     UpCaseTable[z] = (char) z;
   for (z = 'a'; z <= 'z'; z++)
@@ -398,17 +551,6 @@ static void QueryInfo(void)
 
 #elif defined AS_W32_NLS
 
-static void Default_DateString(Word Year, Word Month, Word Day, char *Dest, size_t DestSize)
-{
-  as_snprintf(Dest, DestSize, "%u/%u/%u", Month, Day, Year);
-}
-
-static void Default_TimeString(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize)
-{
-  (void)Sec100;
-  as_snprintf(Dest, DestSize, "%u:%u:%u", Hour, Minute, Second);
-}
-
 #include <windows.h>
 #include <windef.h>
 #include <winbase.h>
@@ -424,8 +566,8 @@ static void QueryInfo(void)
   NLSInfo.Currency = "$";
   NLSInfo.CurrDecimals = 2;
   NLSInfo.CurrFmt = CurrFormatPreNoBlank;
-  NLSInfo.DateString = Default_DateString;
-  NLSInfo.TimeString = Default_TimeString;
+  strmaxcpy(NLSInfo.DefaultTimeFmtStr, "%H:%M:%S", sizeof(NLSInfo.DefaultTimeFmtStr));
+  strmaxcpy(NLSInfo.DefaultDateFmtStr, "%m/%d/%Y", sizeof(NLSInfo.DefaultDateFmtStr));
 
   switch (GetACP())
   {
@@ -458,7 +600,7 @@ typedef struct
   char *Result;
 } DosTableRec;
 
-char *DosCopy(char *Src, int Len)
+char *DosCopy(const char *Src, int Len)
 {
   char *res = malloc(sizeof(char)*(Len + 1));
   memcpy(res, Src, Len);
@@ -514,13 +656,8 @@ static void QueryInfo(void)
 
   NLSInfo.Country = strcmp(NLSInfo.Currency, "DM") ? 1 : 49;
 
-  NLSInfo.DateFmt = (DateFormat) country_info.co_date;
-  NLSInfo.DateSep = DosCopy(country_info.co_dtsep, 2);
-  NLSInfo.DateString = DOS_OS2_DateString;
-
-  NLSInfo.TimeFmt = (TimeFormat) country_info.co_time;
-  NLSInfo.TimeSep = DosCopy(country_info.co_tmsep, 2);
-  NLSInfo.TimeString = DOS_OS2_TimeString;
+  build_dos_os2_dateformat((DateFormat) country_info.co_date, country_info.co_dtsep);
+  build_dos_os2_timeformat((TimeFormat) country_info.co_time, country_info.co_tmsep);
 
 #ifndef __DPMI16__
   for (z = 0; z < 256; z++)
@@ -586,38 +723,11 @@ static void QueryInfo(void)
 #include <locale.h>
 #include <langinfo.h>
 
-static void Locale_DateString(Word Year, Word Month, Word Day, char *Dest, size_t DestSize)
-{
-  struct tm tm;
-
-  tm.tm_year = Year - 1900;
-  tm.tm_mon = Month - 1;
-  tm.tm_mday = Day;
-  tm.tm_hour = 0;
-  tm.tm_min = 0;
-  tm.tm_sec = 0;
-  strftime(Dest, DestSize, NLSInfo.DateFmtStr, &tm);
-}
-
-static void Locale_TimeString(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize)
-{
-  struct tm tm;
-
-  (void)Sec100;
-  tm.tm_year = 0;
-  tm.tm_mon = 0;
-  tm.tm_mday = 1;
-  tm.tm_hour = Hour;
-  tm.tm_min = Minute;
-  tm.tm_sec = Second;
-  strftime(Dest, DestSize, NLSInfo.TimeFmtStr, &tm);
-}
-
 static void QueryInfo(void)
 {
   struct lconv *lc;
   int z;
-  const char *pCodepage;
+  const char *pCodepage, *p_src;
 
   lc = localeconv();
 
@@ -638,15 +748,11 @@ static void QueryInfo(void)
   else
     NLSInfo.CurrFmt = lc->p_sep_by_space ? CurrFormatPostBlank : CurrFormatPostNoBlank;
 
-  NLSInfo.DateFmtStr = nl_langinfo(D_FMT);
-  if (!NLSInfo.DateFmtStr || !*NLSInfo.DateFmtStr)
-    NLSInfo.DateFmtStr = "%m/%d/%y";
-  NLSInfo.DateString = Locale_DateString;
+  p_src = nl_langinfo(D_FMT);
+  strmaxcpy(NLSInfo.DefaultDateFmtStr, (p_src && *p_src) ? p_src : "%m/%d/%y", sizeof(NLSInfo.DefaultDateFmtStr));
 
-  NLSInfo.TimeFmtStr = nl_langinfo(T_FMT);
-  if (!NLSInfo.TimeFmtStr || !*NLSInfo.TimeFmtStr)
-    NLSInfo.TimeFmtStr = "%H:%M:%S";
-  NLSInfo.TimeString = Locale_TimeString;
+  p_src = nl_langinfo(T_FMT);
+  strmaxcpy(NLSInfo.DefaultTimeFmtStr, (p_src && *p_src) ? p_src : "%H:%M:%S", sizeof(NLSInfo.DefaultTimeFmtStr));
 
   NLSInfo.Codepage = eCodepageASCII;
   pCodepage = getenv("LC_CTYPE");
@@ -681,17 +787,6 @@ static void QueryInfo(void)
 
 #else /* AS_NO_NLS */
 
-static void Default_DateString(Word Year, Word Month, Word Day, char *Dest, size_t DestSize)
-{
-  as_snprintf(Dest, DestSize, "%u/%u/%u", Month, Day, Year);
-}
-
-static void Default_TimeString(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize)
-{
-  (void)Sec100;
-  as_snprintf(Dest, DestSize, "%u:%u:%u", Hour, Minute, Second);
-}
-
 static void QueryInfo(void)
 {
   int z;
@@ -703,8 +798,8 @@ static void QueryInfo(void)
   NLSInfo.Currency = "$";
   NLSInfo.CurrDecimals = 2;
   NLSInfo.CurrFmt = CurrFormatPreNoBlank;
-  NLSInfo.DateString = Default_DateString;
-  NLSInfo.TimeString = Default_TimeString;
+  strmaxcpy(NLSInfo.DefaultTimeFmtStr, "%H:%M:%S", sizeof(NLSInfo.DefaultTimeFmtStr));
+  strmaxcpy(NLSInfo.DefaultDateFmtStr, "%m/%d/%Y", sizeof(NLSInfo.DefaultDateFmtStr));
 
   UpCaseFromCodeTable();
 
@@ -720,12 +815,15 @@ static void QueryInfo(void)
 /* Da es moeglich ist, die aktuelle Codeseite im Programmlauf zu wechseln,
    ist die Initialisierung in einer getrennten Routine untergebracht.  Nach
    einem Wechsel stellt ein erneuter Aufruf wieder korrekte Verhaeltnisse
-   her.  Wen das stoert, der schreibe einfach einen Aufruf in den Initiali-
-   sierungsteil der Unit hinein. */
+   her. */
 
 Boolean NLS_Initialize(int *argc, char **argv)
 {
   QueryInfo();
+  if (!NLSInfo.DateFmtStrOverride)
+    strmaxcpy(NLSInfo.DateFmtStr, NLSInfo.DefaultDateFmtStr, sizeof(NLSInfo.DateFmtStr));
+  if (!NLSInfo.TimeFmtStrOverride)
+    strmaxcpy(NLSInfo.TimeFmtStr, NLSInfo.DefaultTimeFmtStr, sizeof(NLSInfo.TimeFmtStr));
 
   /* query overrides */
 
@@ -760,15 +858,74 @@ Boolean NLS_Initialize(int *argc, char **argv)
   return True;
 }
 
+/*!------------------------------------------------------------------------
+ * \fn     NLS_SetDateStringFormat(const char *p_format)
+ * \brief  override date format string
+ * \param  p_format format string to set (NULL to revert to default)
+ * ------------------------------------------------------------------------ */
+
+void NLS_SetDateStringFormat(const char *p_format)
+{
+  strmaxcpy(NLSInfo.DateFmtStr, p_format ? p_format : NLSInfo.DefaultDateFmtStr, sizeof(NLSInfo.DateFmtStr));
+  NLSInfo.DateFmtStrOverride = !!p_format;
+}
+
+/*!------------------------------------------------------------------------
+ * \fn     NLS_DateString(Word Year, Word Month, Word Day, char *Dest, size_t DestSize)
+ * \brief  transform date into string
+ * \param  Year, Month, Day time to convert
+ * \param  Dest where to write
+ * \param  DestSize capacity of dest buffer
+ * ------------------------------------------------------------------------ */
+
 void NLS_DateString(Word Year, Word Month, Word Day, char *Dest, size_t DestSize)
 {
-  if (!NLSInfo.DateString)
+  static const int t[] = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 };
+  static const int m[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+  struct tm tm;
+  int prev_month;
+
+  if (!NLSInfo.Initialized)
   {
-    fprintf(stderr, "NLS not yet initialized\n");
+    fprintf(stderr, "NLS_DateString() called before initialization\n");
     exit(255);
   }
-  NLSInfo.DateString(Year, Month, Day, Dest, DestSize);
+
+  memset(&tm, 0, sizeof(tm));
+  tm.tm_year = Year - 1900;
+  tm.tm_mon = Month - 1;
+  tm.tm_mday = Day;
+  tm.tm_hour = 0;
+  tm.tm_min = 0;
+  tm.tm_sec = 0;
+
+  if (Month < 3)
+  {
+    Year -= 1;
+  }
+  tm.tm_wday = (Year + (Year / 4) - (Year / 100) + (Year / 400) + t[Month - 1] + Day) % 7;
+
+  for (prev_month = 1; prev_month < Month; prev_month++)
+  {
+    tm.tm_yday += m[prev_month - 1];
+    if ((prev_month == 2)
+     && !(Year % 4)
+     && (!(Year % 400) || (Year % 100)))
+      tm.tm_yday++;
+  }
+  if (Day)
+    tm.tm_yday += Day - 1;
+
+  as_strftime(Dest, DestSize, NLSInfo.DateFmtStr, &tm);
 }
+
+/*!------------------------------------------------------------------------
+ * \fn     NLS_CurrDateString(Boolean Use100, char *Dest, size_t DestSize)
+ * \brief  transform current date into string
+ * \param  Use100 append centiseconds?
+ * \param  Dest where to write
+ * \param  DestSize capacity of dest buffer
+ * ------------------------------------------------------------------------ */
 
 void NLS_CurrDateString(char *Dest, size_t DestSize)
 {
@@ -780,15 +937,54 @@ void NLS_CurrDateString(char *Dest, size_t DestSize)
   NLS_DateString(trec->tm_year + 1900, trec->tm_mon + 1, trec->tm_mday, Dest, DestSize);
 }
 
+/*!------------------------------------------------------------------------
+ * \fn     NLS_SetTimeStringFormat(const char *p_format)
+ * \brief  override time format string
+ * \param  p_format format string to set (NULL to revert to default)
+ * ------------------------------------------------------------------------ */
+
+void NLS_SetTimeStringFormat(const char *p_format)
+{
+  strmaxcpy(NLSInfo.TimeFmtStr, p_format ? p_format : NLSInfo.DefaultTimeFmtStr, sizeof(NLSInfo.TimeFmtStr));
+  NLSInfo.TimeFmtStrOverride = !!p_format;
+}
+
+/*!------------------------------------------------------------------------
+ * \fn     NLS_TimeString(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize)
+ * \brief  transform time into string
+ * \param  Hour, Minute, Second, Sec100 time to convert
+ * \param  Dest where to write
+ * \param  DestSize capacity of dest buffer
+ * ------------------------------------------------------------------------ */
+
 void NLS_TimeString(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize)
 {
-  if (!NLSInfo.TimeString)
+  struct tm tm;
+
+  if (!NLSInfo.Initialized)
   {
-    fprintf(stderr, "NLS not yet initialized\n");
+    fprintf(stderr, "NLS_TimeString() called before initialization\n");
     exit(255);
   }
-  NLSInfo.TimeString(Hour, Minute, Second, Sec100, Dest, DestSize);
+
+  memset(&tm, 0, sizeof(tm));
+  (void)Sec100;
+  tm.tm_year = 0;
+  tm.tm_mon = 0;
+  tm.tm_mday = 1;
+  tm.tm_hour = Hour;
+  tm.tm_min = Minute;
+  tm.tm_sec = Second;
+  as_strftime(Dest, DestSize, NLSInfo.TimeFmtStr, &tm);
 }
+
+/*!------------------------------------------------------------------------
+ * \fn     NLS_CurrTimeString(Boolean Use100, char *Dest, size_t DestSize)
+ * \brief  transform current time into string
+ * \param  Use100 append centiseconds?
+ * \param  Dest where to write
+ * \param  DestSize capacity of dest buffer
+ * ------------------------------------------------------------------------ */
 
 void NLS_CurrTimeString(Boolean Use100, char *Dest, size_t DestSize)
 {

@@ -1643,6 +1643,7 @@ Message InfoMessHelp
  "  -C                   : Querverweisliste erzeugen\n" \
  "  -c                   : Sharefile im C-Format\n" \
  "  -D <Symbol>[,Symbol] : Symbole vordefinieren\n" \
+ "  -dateformat <fmt>    : Datumsformat setzen\n" \
  "  -E [Name]            : Zieldatei f&uuml;r Fehlerliste,\n" \
  "                         !0..!4 f&uuml;r Standardhandles\n" \
  "                         Default <Quelldatei>.LOG\n" \
@@ -1683,6 +1684,7 @@ Message InfoMessHelp
  "  -shareout <Name>     : Namen des Sharefiles neu setzen\n" \
  "  -splitbyte [char]    : Split-Byte-Darstellung von Zahlen\n" \
  "  -t                   : Listing-Teile ein/ausblenden\n" \
+ "  -timeformat <fmt>    : Zeitformat setzen\n" \
  "  -U                   : case-sensitiv arbeiten\n" \
  "  -u                   : Belegungsliste erzeugen\n" \
  "  -underscore-predef-symbols: Namen aller vordefinierten Symbole einen Unterstrich voranstellen\n" \
@@ -1709,6 +1711,7 @@ Message InfoMessHelp
  "  -cpu <name>          : set target processor\n" \
  "                         ('?' or 'list' to list available ones and exit)\n" \
  "  -D <symbol>[,symbol] : predefine symbols\n" \
+ "  -dateformat <fmt>    : set date format\n" \
  "  -E <name>            : target file for error list,\n" \
  "                         !0..!4 for standard handles\n" \
  "                         default is <srcname>.LOG\n" \
@@ -1749,6 +1752,7 @@ Message InfoMessHelp
  "  -shareout <nname>    : change name of share file\n" \
  "  -splitbyte [char]    : use split byte display of numbers\n" \
  "  -t                   : enable/disable parts of listing\n" \
+ "  -timeformat <fmt>    : set time format\n" \
  "  -U                   : case-sensitive operation\n" \
  "  -u                   : generate usage list\n" \
  "  -underscore-predef-symbols: prefix all pre-defined symbols with underscore\n" \

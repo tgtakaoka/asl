@@ -1009,6 +1009,10 @@ chapters \ref{ChapShareMain} resp. \ref{ChapShareOrder}.
       components of the standard issued assembler-listing.  The assignment
       of bits to parts can be found in the next section, where the exact
       format of the assembly listing is explained.}
+\item{\tty{dateformat $<$format$>$} resp. \tty{timeformat $<$format$>$}: Override the date and time
+      format used in the listing.  The default is queried from the operating
+      system. Format strings have a format as expected by the {\em strftime()
+      } function, so the set of supported format placeholders may vary.}
 \item{\tty{D}: defines symbols.  The symbols which are specified behind this
       option and separated by commas are written to the
       global symbol table before starting the assembly.  As default

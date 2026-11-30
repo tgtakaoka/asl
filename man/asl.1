@@ -29,7 +29,7 @@ Options are turned on with a parameter starting with
 a slash (/) or minus sign (-), whereas a parameter with a leading plus sign
 (+) turns an option off.  In the following list, all options will be shown in
 the form that is needed to change the default behaviour, which might be a 
-plus or minus sign, depening on wether the option is on or off by default.
+plus or minus sign, depening on whether the option is on or off by default.
 
 .B asl
 accepts the following command-line parameters:
@@ -98,13 +98,13 @@ reference any other predefined or internal symbols.
 Force ASL to send warning and error messages to
 .B file
 rather than to the standard error output.  The file names !0 to !4 are used
-to refer to the standard input, output, error, auxilliary, and printer channels
+to refer to the standard input, output, error, auxiliary, and printer channels
 predefined by the operating system (on some systems, some of these handles
 might not exist).  If the [file] specification is omitted, a name is constructed
 by replacing the source file's extension with '.log'.
 .TP
 .B +G
-Supress code generation, reducing the functionality of ASL to macro
+Suppress code generation, reducing the functionality of ASL to macro
 preprocessing.
 .TP
 .B -g [MAP|Atmel|NoICE]
@@ -126,7 +126,7 @@ standard format used by ASL, locations inside macros are not reported!
 .TP
 .B -maxerrors <num>
 
-Force ASL to terminate assembly after the given number of errors occured.
+Force ASL to terminate assembly after the given number of errors occurred.
 .TP
 .B -maxinclevel <num>
 
@@ -327,10 +327,17 @@ the erroneous source line is additionally printed.
 
 Only warn about integer constants exceedings the given data type's range, instead
 of issuing an error.
+.TP
+.B -timeformat <format>
+.B -dateformat <format>
+
+Override the format of date and time obtained from the operating system.
+The strftime() function is internally used, so be aware that vendor-specific
+extensions may not be available everywhere.
 
 .SH PRESETTING PARAMETERS
 
-Parameters need not neccessarily be given in the command line itself.  Before
+Parameters need not necessarily be given in the command line itself.  Before
 processing of command line parameters starts, ASL will look if the
 .B ASLCMD
 environment variable is defined.  If it exists, its contents will be
@@ -382,29 +389,29 @@ Depending on the assembly's turnout,
 will generate different return codes:
 .TP
 .B 0
-No errors, warnings might have occured.
+No errors, warnings might have occurred.
 .TP
 .B 1
 No command line parameters were given, ASL printed a short list
 of possible command line parameters and terminated thereafter.
 .TP
 .B 2
-Errors occured during assembly of at least one source file, no 
+Errors occurred during assembly of at least one source file, no 
 code file was generated for the corresponding source file(s).
 .TP
 .B 3
-A fatal error occured during assembly that forced immediate
+A fatal error occurred during assembly that forced immediate
 program termination.  Code files may be generated, but are probably
-unusuable.
+unusable.
 .TP
 .B 4
-Program termination already occured during initialization.  This
+Program termination already occurred during initialization.  This
 might be either due to a incorrect command line parameter or an error
 during loading the program's overlay file (only possible on MS-DOS).
 .TP
 .B 255
 During initialization, an internal error happened that should not
-occur.  If the reaction is reproducable, note down the situation and
+occur.  If the reaction is reproducible, note down the situation and
 send a bug report to the author.
 
 .SH EXAMPLES

@@ -1046,7 +1046,7 @@ typedef __int128_t as_int128_t;
 # else
 #  define AS_IEEEFLOAT_8_DOUBLE
 # endif
-# define AS_NO_NLS
+# define AS_W32_NLS
 #endif /* _WIN32 */
 
 #endif /* __k8__ || __x86_64 || __x86_64__ */

@@ -45,7 +45,7 @@ accepts the following command-line parameters:
 .B -f <number>[,<further numbers>]
 Add <number> to the list of record header IDs that allow a record from a source
 file to be written to the target file.  A certain header ID marks code for a certain
-target processor family; thus, this filter allows to distill code for a certain
+target processor family; thus, this filter allows you to distill code for a certain
 processor out of a source file that contains code for different processor families.
 Negation of this parameter removes certain header IDs from BIND's list.  See
 the user manual of AS for a list of all possible header ID values.  If BIND's list
@@ -59,11 +59,11 @@ messages.  Only errors will be displayed.
 
 .SH PRESETTING PARAMETERS
 
-Parameters need not neccessarily be given in the command line itself.  Before
+Parameters need not necessarily be given in the command line itself.  Before
 processing of command line parameters starts, BIND will look if the
 .B BINDCMD
 environment variable is defined.  If it exists, its contents will be
-treated as additional command line paramters whose syntax is absolutely 
+treated as additional command line parameters whose syntax is absolutely 
 equal to normal command line parameters.  As exception is made if the 
 variable's contents start with a '@' sign; in such a case, the string after
 the '@' sign is treated as the name of a file that contains the options.

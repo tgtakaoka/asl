@@ -18,20 +18,6 @@
 
 typedef enum
 {
-  TimeFormatUSA,
-  TimeFormatEurope,
-  TimeFormatJapan
-} TimeFormat;
-
-typedef enum
-{
-  DateFormatMTY,
-  DateFormatTMY,
-  DateFormatYMT
-} DateFormat;
-
-typedef enum
-{
   CurrFormatPreNoBlank,
   CurrFormatPostNoBlank,
   CurrFormatPreBlank,
@@ -49,12 +35,12 @@ extern Word NLS_GetCountryCode(void);
 
 extern tCodepage NLS_GetCodepage(void);
 
+extern void NLS_SetDateStringFormat(const char *p_format);
 extern void NLS_DateString(Word Year, Word Month, Word Day, char *Dest, size_t DestSize);
-
 extern void NLS_CurrDateString(char *Dest, size_t DestSize);
 
+extern void NLS_SetTimeStringFormat(const char *p_format);
 extern void NLS_TimeString(Word Hour, Word Minute, Word Second, Word Sec100, char *Dest, size_t DestSize);
-
 extern void NLS_CurrTimeString(Boolean Use100, char *Dest, size_t DestSize);
 
 extern void NLS_CurrencyString(double inp, char *erg, size_t DestSize);

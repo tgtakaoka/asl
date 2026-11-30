@@ -234,15 +234,15 @@ debian: docs debversion
 #---------------------------------------------------------------------------
 # for my own use only...
 
-archive: unjunk asport.tar.gz
-zarchive: unjunk asport.zip
+archive: unjunk asl.tar.gz
+zarchive: unjunk asl.zip
 
-asport.tar.gz: $(ARCHFILES)
-	tar cvf asport.tar $(ARCHFILES)
-	gzip -9 -f asport.tar
+asl.tar.gz: $(ARCHFILES)
+	tar cvf asl.tar $(ARCHFILES)
+	gzip -9 -f asl.tar
 
-asport.zip: $(ARCHFILES)
-	zip -9 -r asport $(ARCHFILES)
+asl.zip: $(ARCHFILES)
+	zip -9 -r asl $(ARCHFILES)
 
 unjunk: clean_doc_DE clean_doc_EN
 	$(RM) `find . -name "testlog" -print` \
